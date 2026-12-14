@@ -29,8 +29,16 @@
   const MIN_BUTTON_SIZE = 18;
   const MAX_BUTTON_SIZE = 48;
 
+  interface ActiveMenuState {
+    el: HTMLElement;
+    scrollContainer: HTMLElement;
+    field: HTMLElement;
+    rows: HTMLButtonElement[];
+    activeIndex: number;
+  }
+
   let activeButton: { el: HTMLElement; field: HTMLElement } | null = null;
-  let activeMenu: { el: HTMLElement; field: HTMLElement } | null = null;
+  let activeMenu: ActiveMenuState | null = null;
   let menuOpen = false;
 
   /** 聚焦字段是否可能承载登录凭据（用户名/密码/验证码）。 */
@@ -127,25 +135,108 @@
     const style = menu.style;
     style.position = "fixed";
     style.zIndex = "2147483647";
+    style.display = "flex";
+    style.flexDirection = "column";
     style.minWidth = "220px";
     style.maxWidth = "280px";
     style.maxHeight = "260px";
     style.overflowY = "auto";
+    style.overflowX = "hidden";
+    style.overscrollBehavior = "contain";
     style.background = "#0f172a";
     style.borderRadius = "8px";
     style.boxShadow = "0 8px 24px rgba(0,0,0,.35)";
     style.padding = "4px";
+    style.boxSizing = "border-box";
     style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
     const anchorRect = anchor.getBoundingClientRect();
     const spaceBelow = window.innerHeight - anchorRect.bottom;
-    style.left = `${Math.max(anchorRect.left - 180, 4)}px`;
-    style.top =
-      spaceBelow > 280
-        ? `${anchorRect.bottom + 4}px`
-        : `${Math.max(anchorRect.top - 280, 4)}px`;
+    const spaceAbove = anchorRect.top;
+    const left = Math.min(
+      Math.max(anchorRect.left - 180, 4),
+      Math.max(window.innerWidth - 284, 4),
+    );
+    style.left = `${left}px`;
+    if (spaceBelow >= 280 || spaceBelow >= spaceAbove) {
+      style.top = `${anchorRect.bottom + 4}px`;
+      style.maxHeight = `${Math.min(260, Math.max(spaceBelow - 8, 120))}px`;
+    } else {
+      style.bottom = `${window.innerHeight - anchorRect.top + 4}px`;
+      style.maxHeight = `${Math.min(260, Math.max(spaceAbove - 8, 120))}px`;
+    }
 
     return menu;
+  }
+
+  /** 确保键盘导航选中的行滚动到可视区域内（仅滚动菜单列表本身，避免触发页面滚动）。 */
+  function ensureRowVisible(container: HTMLElement, row: HTMLElement): void {
+    const rowTop = row.offsetTop;
+    const rowBottom = rowTop + row.offsetHeight;
+    const viewTop = container.scrollTop;
+    const viewBottom = viewTop + container.clientHeight;
+    if (rowTop < viewTop) {
+      container.scrollTop = rowTop;
+    } else if (rowBottom > viewBottom) {
+      container.scrollTop = rowBottom - container.clientHeight;
+    }
+  }
+
+  function setActiveRow(index: number, focusAndScroll: boolean): void {
+    if (activeMenu == null || activeMenu.rows.length === 0) {
+      return;
+    }
+    const { rows, scrollContainer } = activeMenu;
+    const prev = activeMenu.activeIndex;
+    if (prev >= 0 && prev < rows.length && prev !== index) {
+      rows[prev]!.style.background = "transparent";
+    }
+    if (index < 0 || index >= rows.length) {
+      activeMenu.activeIndex = -1;
+      return;
+    }
+    activeMenu.activeIndex = index;
+    const row = rows[index]!;
+    row.style.background = "#1e293b";
+    if (focusAndScroll) {
+      row.focus({ preventScroll: true });
+      ensureRowVisible(scrollContainer, row);
+    }
+  }
+
+  function createMenuRow(padding: string, rowIndex: number): HTMLButtonElement {
+    const row = document.createElement("button");
+    row.type = "button";
+    const style = row.style;
+    style.display = "flex";
+    style.alignItems = "center";
+    style.gap = "8px";
+    style.width = "100%";
+    style.margin = "0";
+    style.padding = padding;
+    style.border = "none";
+    style.borderRadius = "6px";
+    style.background = "transparent";
+    style.color = "#f1f5f9";
+    style.fontSize = "12px";
+    style.fontFamily = "inherit";
+    style.cursor = "pointer";
+    style.textAlign = "left";
+    style.outline = "none";
+    style.boxSizing = "border-box";
+
+    row.addEventListener("mouseenter", () => {
+      setActiveRow(rowIndex, false);
+    });
+    row.addEventListener("mouseleave", () => {
+      if (document.activeElement !== row && activeMenu?.activeIndex === rowIndex) {
+        setActiveRow(-1, false);
+      }
+    });
+    row.addEventListener("focus", () => {
+      setActiveRow(rowIndex, false);
+    });
+    return row;
   }
 
   /**
@@ -162,28 +253,7 @@
     menuOpen = true;
 
     const menu = createMenuShell(anchor);
-
-    const row = document.createElement("button");
-    row.type = "button";
-    row.style.display = "flex";
-    row.style.alignItems = "center";
-    row.style.gap = "8px";
-    row.style.width = "100%";
-    row.style.padding = "9px 8px";
-    row.style.border = "none";
-    row.style.borderRadius = "6px";
-    row.style.background = "transparent";
-    row.style.color = "#f1f5f9";
-    row.style.fontSize = "12px";
-    row.style.fontFamily = "inherit";
-    row.style.cursor = "pointer";
-    row.style.textAlign = "left";
-    row.addEventListener("mouseenter", () => {
-      row.style.background = "#1e293b";
-    });
-    row.addEventListener("mouseleave", () => {
-      row.style.background = "transparent";
-    });
+    const row = createMenuRow("9px 8px", 0);
 
     const glyph = document.createElement("span");
     glyph.textContent = "🔒";
@@ -213,7 +283,7 @@
 
     menu.appendChild(row);
     document.documentElement.appendChild(menu);
-    activeMenu = { el: menu, field };
+    activeMenu = { el: menu, scrollContainer: menu, field, rows: [row], activeIndex: -1 };
   }
 
   async function openMenu(field: HTMLElement, anchor: HTMLElement): Promise<void> {
@@ -251,37 +321,31 @@
     menuOpen = true;
 
     const menu = createMenuShell(anchor);
+    menu.style.overflow = "hidden";
 
     const title = document.createElement("div");
     title.textContent = "自动填充";
+    title.style.flex = "none";
     title.style.fontSize = "10px";
     title.style.color = "#94a3b8";
     title.style.padding = "4px 8px 6px";
     title.style.fontWeight = "600";
     menu.appendChild(title);
 
-    for (const item of items) {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.style.display = "flex";
-      row.style.alignItems = "center";
-      row.style.gap = "8px";
-      row.style.width = "100%";
-      row.style.padding = "7px 8px";
-      row.style.border = "none";
-      row.style.borderRadius = "6px";
-      row.style.background = "transparent";
-      row.style.color = "#f1f5f9";
-      row.style.fontSize = "12px";
-      row.style.fontFamily = "inherit";
-      row.style.cursor = "pointer";
-      row.style.textAlign = "left";
-      row.addEventListener("mouseenter", () => {
-        row.style.background = "#1e293b";
-      });
-      row.addEventListener("mouseleave", () => {
-        row.style.background = "transparent";
-      });
+    const list = document.createElement("div");
+    list.setAttribute("data-vwo-overlay-list", "true");
+    list.style.position = "relative";
+    list.style.flex = "1";
+    list.style.minHeight = "0";
+    list.style.overflowY = "auto";
+    list.style.overflowX = "hidden";
+    list.style.overscrollBehavior = "contain";
+    list.style.scrollbarWidth = "thin";
+    list.style.scrollbarColor = "#334155 transparent";
+
+    const rows: HTMLButtonElement[] = [];
+    for (const [index, item] of items.entries()) {
+      const row = createMenuRow("7px 8px", index);
 
       const dot = document.createElement("span");
       dot.textContent = (item.name.trim()[0] ?? "?").toUpperCase();
@@ -324,18 +388,21 @@
         });
         hideAll();
       });
-      menu.appendChild(row);
+      list.appendChild(row);
+      rows.push(row);
     }
+    menu.appendChild(list);
 
     const footer = document.createElement("div");
     footer.textContent = "由扩展自动填充";
+    footer.style.flex = "none";
     footer.style.fontSize = "10px";
     footer.style.color = "#475569";
     footer.style.padding = "6px 8px 2px";
     menu.appendChild(footer);
 
     document.documentElement.appendChild(menu);
-    activeMenu = { el: menu, field };
+    activeMenu = { el: menu, scrollContainer: list, field, rows, activeIndex: -1 };
   }
 
   // --- 事件 ---------------------------------------------------------------
@@ -376,11 +443,44 @@
     true,
   );
 
-  window.addEventListener("scroll", hideAll, true);
-  window.addEventListener("resize", hideAll);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+  // 页面滚动时收起浮层（fixed 定位否则会漂离输入框）；
+  // 浮层自身内部列表滚动除外——否则多条目场景无法上下滚动选择。
+  window.addEventListener(
+    "scroll",
+    (event) => {
+      const target = event.target;
+      if (activeMenu != null && target instanceof Node && activeMenu.el.contains(target)) {
+        return;
+      }
       hideAll();
-    }
-  });
+    },
+    true,
+  );
+  window.addEventListener("resize", hideAll);
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") {
+        hideAll();
+        return;
+      }
+      if (!menuOpen || activeMenu == null || activeMenu.rows.length === 0) {
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        const next =
+          activeMenu.activeIndex < activeMenu.rows.length - 1 ? activeMenu.activeIndex + 1 : 0;
+        setActiveRow(next, true);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const prev =
+          activeMenu.activeIndex > 0 ? activeMenu.activeIndex - 1 : activeMenu.rows.length - 1;
+        setActiveRow(prev, true);
+      }
+    },
+    true,
+  );
 })();
+
+export {};
