@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   defaultKdfConfig,
   deriveVaultExportKey,
@@ -72,7 +73,7 @@ export async function buildExport(
   }
 
   if (password == null || password === "") {
-    throw new Error("加密导出需要设置文件口令");
+    throw new Error(t("加密导出需要设置文件口令"));
   }
 
   return {

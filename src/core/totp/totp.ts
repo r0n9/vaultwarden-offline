@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { hmacSha256, hmacSha512 } from "@/core/crypto";
 
 /**
@@ -41,7 +42,7 @@ export function base32Decode(input: string): Uint8Array {
   for (const char of cleaned) {
     const index = alphabet.indexOf(char);
     if (index === -1) {
-      throw new Error(`密钥包含非法字符 "${char}"（应为 base32）`);
+      throw new Error(t("密钥包含非法字符 \"{0}\"（应为 base32）", [char]));
     }
     bits.push(index);
   }

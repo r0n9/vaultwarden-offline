@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { copyToClipboard } from "../lib/clipboard";
 
   const {
@@ -44,8 +45,8 @@
           href={href}
           target="_blank"
           rel="noreferrer"
-          title="在新标签页打开"
-          aria-label="在新标签页打开"
+          title={t("在新标签页打开")}
+          aria-label={t("在新标签页打开")}
         >
           <!-- 外部链接图标（内联 SVG） -->
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -57,13 +58,13 @@
         <button
           type="button"
           onclick={() => (revealed = !revealed)}
-          title={revealed ? "隐藏" : "显示"}
-          aria-label={revealed ? "隐藏" : "显示"}
+          title={revealed ? t("隐藏") : t("显示")}
+          aria-label={revealed ? t("隐藏") : t("显示")}
         >
           {revealed ? "🙈" : "👁"}
         </button>
       {/if}
-      <button type="button" onclick={copy} title="复制" aria-label="复制">
+      <button type="button" onclick={copy} title={t("复制")} aria-label={t("复制")}>
         {copied ? "✓" : "⧉"}
       </button>
     </div>

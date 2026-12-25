@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   buildCardFillScript,
   buildIdentityFillScript,
@@ -46,18 +47,18 @@ export async function fillTab(
   tab: { id?: number; url?: string },
 ): Promise<AutofillFillResult> {
   if (tab.id == null) {
-    return { ok: false, message: "找不到目标标签页", filled: 0 };
+    return { ok: false, message: t("找不到目标标签页"), filled: 0 };
   }
 
   const cipher = await getCipher(storage, cipherId);
   if (cipher == null) {
-    return { ok: false, message: "条目不存在", filled: 0 };
+    return { ok: false, message: t("条目不存在"), filled: 0 };
   }
 
   if (!isFillableType(cipher.type)) {
     return {
       ok: false,
-      message: "该条目类型暂不支持自动填充（目前支持登录、银行卡、身份）",
+      message: t("该条目类型暂不支持自动填充（目前支持登录、银行卡、身份）"),
       filled: 0,
     };
   }
@@ -113,7 +114,7 @@ export async function fillTab(
   if (filled === 0) {
     return {
       ok: false,
-      message: "当前页面没有找到与该条目匹配的可填充字段",
+      message: t("当前页面没有找到与该条目匹配的可填充字段"),
       filled: 0,
       urlMatches,
     };

@@ -34,7 +34,7 @@ export type MessageHandlers = {
  * 注意 `sendResponse` 的异步契约：监听器必须**同步返回 true** 才能保持
  * 消息通道开启等待异步结果。返回 Promise 在 Chrome 上不生效。
  */
-export function registerHandlers(handlers: MessageHandlers): () => void {
+export function registerHandlers(handlers: MessageHandlers, beforeHandle?: () => Promise<unknown>): () => void {
   const listener = (
     message: unknown,
     sender: chrome.runtime.MessageSender,
@@ -54,6 +54,7 @@ export function registerHandlers(handlers: MessageHandlers): () => void {
 
     void (async () => {
       try {
+        await beforeHandle?.();
         sendResponse(await handler(message.payload, sender));
       } catch (e) {
         logger.error(`处理消息 ${message.command} 失败:`, e);

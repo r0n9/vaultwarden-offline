@@ -10,5 +10,6 @@ export default defineConfig({
     // Node 22 自带 WebCrypto 全局对象，加密层无需浏览器环境即可测。
     environment: "node",
     include: ["src/**/*.spec.ts"],
+    setupFiles: ["test/setup.ts"],
   },
 });

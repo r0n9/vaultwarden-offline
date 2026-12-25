@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { decryptCipher, decryptFolder, encryptCipher, encryptFolder } from "./cipher-encryption";
 import { CipherRepromptType, type CipherType } from "./enums";
 import type { CipherView, FolderView } from "./models";
@@ -163,7 +164,7 @@ async function mutateCipher(
 
   const index = data.ciphers.findIndex((cipher) => cipher.id === id);
   if (index < 0) {
-    throw new Error(`条目不存在: ${id}`);
+    throw new Error(t("条目不存在: {0}", [id]));
   }
 
   const current = await decryptCipher(data.ciphers[index]!, userKey);

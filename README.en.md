@@ -29,6 +29,8 @@ your data is never locked into this extension.
   (verified against RFC 6238 official vectors, incl. Steam codes)
 - **Complete item management** — 8 item types, folders, trash, search & filters, favorites,
   password history, item-level re-prompt
+- **Chinese and English UI** — follows the browser language by default; choose Chinese or English
+  under Settings → Language to apply and save your preference immediately
 - **Real site favicons** — three modes (off / same-origin only / same-origin + third-party
   fallback), defaulting to same-origin only; falls back to a local per-type default icon
 

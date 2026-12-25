@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { CipherType } from "@/core/vault/enums";
   import type { CipherView, FolderView } from "@/core/vault/models";
   import { hostWithPort } from "@/core/vault/uri-matching";
@@ -84,7 +85,7 @@
 {/if}
 
 {#if loading}
-  <p class="hint">正在解密条目…</p>
+  <p class="hint">{t("正在解密条目…")}</p>
 {:else if screen.name === "edit"}
   <ItemEdit
     cipher={screen.cipher}

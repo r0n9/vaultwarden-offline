@@ -1,0 +1,14 @@
+{
+  "extName": "Vaultwarden Offline",
+  "extDesc": "守护你的每一枚密码：本地加密存放，解锁快捷、随时取用。数据只存在你的设备上，不同步、不上传、无遥测。",
+  "commandOpenPopup": "打开密码库",
+  "commandAutofillLogin": "自动填充上次使用的登录项",
+  "commandGeneratePassword": "生成密码并复制",
+  "commandLockVault": "锁定密码库",
+  "appName": "Vaultwarden Offline",
+  "vaultLocked": "密码库已锁定",
+  "noVault": "尚未创建密码库",
+  "importToBegin": "导入 Bitwarden 或 Vaultwarden 导出文件即可开始使用。",
+  "unlock": "解锁",
+  "offlineBadge": "纯离线"
+}

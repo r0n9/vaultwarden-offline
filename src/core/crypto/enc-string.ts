@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { fromBase64, toBase64 } from "./encoding";
 import { EncryptionType, EXPECTED_PART_COUNT, encryptionTypeName } from "./encryption-type";
 
@@ -60,7 +61,7 @@ export class EncString {
   static parse(value: string): EncString {
     const parsed = EncString.tryParse(value);
     if (parsed == null) {
-      throw new Error(`不是合法的密文字符串: ${truncate(value)}`);
+      throw new Error(t("不是合法的密文字符串: {0}", [truncate(value)]));
     }
     return parsed;
   }

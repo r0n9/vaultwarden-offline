@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { randomInt } from "@/core/crypto";
 
 import { WORDS } from "./words";
@@ -31,7 +32,7 @@ export function defaultPassphraseOptions(): PassphraseOptions {
 
 export function generatePassphrase(options: PassphraseOptions): string {
   if (!Number.isInteger(options.wordCount) || options.wordCount < 2 || options.wordCount > 16) {
-    throw new Error(`词数必须在 2 与 16 之间，收到 ${options.wordCount}`);
+    throw new Error(t("词数必须在 2 与 16 之间，收到 {0}", [options.wordCount]));
   }
 
   // 同一次生成内不重复选词，避免 "apple-apple-apple" 这类凑数的短语。

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { runCryptoSelfTest, type SelfTestResult } from "@/core/crypto";
 
   let results = $state<SelfTestResult[] | null>(null);
@@ -21,13 +22,13 @@
 </script>
 
 <div class="self-test">
-  <p class="hint">在浏览器真实的 WebCrypto 上重跑官方测试向量。</p>
+  <p class="hint">{t("在浏览器真实的 WebCrypto 上重跑官方测试向量。")}</p>
 
   {#if results == null}
-    <p class="hint">运行中…</p>
+    <p class="hint">{t("运行中…")}</p>
   {:else}
     <p class="verdict" class:ok={allPassed} class:bad={!allPassed}>
-      {allPassed ? `${results.length} 项全部通过` : "存在失败项"}
+      {allPassed ? t("{0} 项全部通过", [results.length]) : t("存在失败项")}
     </p>
     <ul>
       {#each results as result (result.name)}
@@ -44,7 +45,7 @@
   {/if}
 
   <button class="btn btn-secondary" onclick={run} disabled={running}>
-    {running ? "运行中…" : "重新运行"}
+    {running ? t("运行中…") : t("重新运行")}
   </button>
 </div>
 

@@ -1,3 +1,4 @@
+import { t, startLanguageSync } from "./i18n";
 /**
  * 内联菜单浮层。
  *
@@ -40,6 +41,15 @@
   let activeButton: { el: HTMLElement; field: HTMLElement } | null = null;
   let activeMenu: ActiveMenuState | null = null;
   let menuOpen = false;
+  const languageReady = startLanguageSync(() => {
+    if (activeMenu?.el.isConnected) {
+      const { field } = activeMenu;
+      showButton(field);
+      if (activeButton != null) {
+        void openMenu(field, activeButton.el);
+      }
+    }
+  });
 
   /** 聚焦字段是否可能承载登录凭据（用户名/密码/验证码）。 */
   function isLoginCandidate(target: EventTarget | null): target is HTMLInputElement {
@@ -264,10 +274,10 @@
     text.style.flex = "1";
     text.style.minWidth = "0";
     const line1 = document.createElement("span");
-    line1.textContent = "密码库已锁定";
+    line1.textContent = t("密码库已锁定");
     line1.style.display = "block";
     const line2 = document.createElement("span");
-    line2.textContent = "点击解锁";
+    line2.textContent = t("点击解锁");
     line2.style.display = "block";
     line2.style.fontSize = "10px";
     line2.style.color = "#94a3b8";
@@ -287,6 +297,7 @@
   }
 
   async function openMenu(field: HTMLElement, anchor: HTMLElement): Promise<void> {
+    await languageReady;
     if (menuOpen) {
       hideAll();
       return;
@@ -324,7 +335,7 @@
     menu.style.overflow = "hidden";
 
     const title = document.createElement("div");
-    title.textContent = "自动填充";
+    title.textContent = t("自动填充");
     title.style.flex = "none";
     title.style.fontSize = "10px";
     title.style.color = "#94a3b8";
@@ -394,7 +405,7 @@
     menu.appendChild(list);
 
     const footer = document.createElement("div");
-    footer.textContent = "由扩展自动填充";
+    footer.textContent = t("由扩展自动填充");
     footer.style.flex = "none";
     footer.style.fontSize = "10px";
     footer.style.color = "#475569";

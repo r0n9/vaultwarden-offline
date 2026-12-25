@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { requireUserKey, readVaultData, writeVaultData } from "@/core/vault/vault.service";
 import { decryptCipher, encryptCipher, encryptFolder } from "@/core/vault/cipher-encryption";
 import type { VaultStorage } from "@/core/state/storage.port";
@@ -47,7 +48,7 @@ export function probeImport(text: string, fileName = ""): ImportProbe {
     return { format: ImportFormat.BitwardenCsv, requiresPassword: false };
   }
 
-  throw new ImportError("无法识别的文件格式。支持 Bitwarden / Vaultwarden 的 JSON 与 CSV 导出。");
+  throw new ImportError(t("无法识别的文件格式。支持 Bitwarden / Vaultwarden 的 JSON 与 CSV 导出。"));
 }
 
 export async function parseImport(

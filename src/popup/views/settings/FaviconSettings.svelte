@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { FAVICON_MODE_OPTIONS, FaviconMode, type Settings } from "@/core/state/settings";
   import { sendMessage } from "@/platform/messaging";
 
@@ -23,7 +24,7 @@
     clearing = true;
     try {
       const result = await sendMessage("favicon:clearCache");
-      notice = `已清除 ${String(result?.removed ?? 0)} 项图标缓存。`;
+      notice = t("已清除 {0} 项图标缓存。", [String(result?.removed ?? 0)]);
     } finally {
       clearing = false;
     }
@@ -32,26 +33,24 @@
 
 <div class="subpage">
   <div class="subpage-head">
-    <button class="back" onclick={onBack} aria-label="返回">‹</button>
-    <h1>网站图标</h1>
+    <button class="back" onclick={onBack} aria-label={t("返回")}>‹</button>
+    <h1>{t("网站图标")}</h1>
   </div>
 
   <section class="panel">
     <div class="field">
-      <label for="favicon-mode">获取方式</label>
+      <label for="favicon-mode">{t("获取方式")}</label>
       <select id="favicon-mode" value={settings.faviconMode} onchange={updateMode}>
         {#each FAVICON_MODE_OPTIONS as option (option.value)}
-          <option value={option.value}>{option.label}</option>
+          <option value={option.value}>{t(option.label)}</option>
         {/each}
       </select>
       <p class="hint">
-        「仅同源」只向你正在访问的站点索取它自己的图标——你本来就在访问它，
-        不产生任何额外的信息披露。取不到时显示按条目类型的默认图标。
+        {t("「仅同源」只向你正在访问的站点索取它自己的图标——你本来就在访问它， 不产生任何额外的信息披露。取不到时显示按条目类型的默认图标。")}
       </p>
       {#if settings.faviconMode === FaviconMode.ThirdParty}
         <p class="warn">
-          已开启第三方回退：同源取不到图标时，会把该站点的<strong>域名</strong>连同本机 IP
-          发送给 Google 与 DuckDuckGo。这是本扩展唯一的对外网络请求。
+          {t("已开启第三方回退：同源取不到图标时，会把该站点的域名连同本机 IP 发送给 Google 与 DuckDuckGo。这是本扩展唯一的对外网络请求。") }
         </p>
       {/if}
     </div>
@@ -59,9 +58,9 @@
 
   <section class="panel">
     <button class="btn btn-secondary" onclick={clearCache} disabled={clearing}>
-      {clearing ? "清除中…" : "清除已缓存图标"}
+      {clearing ? t("清除中…") : t("清除已缓存图标")}
     </button>
-    <p class="hint">删除本地缓存的全部站点图标与获取失败记录，不影响任何密码库条目。</p>
+    <p class="hint">{t("删除本地缓存的全部站点图标与获取失败记录，不影响任何密码库条目。")}</p>
     {#if notice !== ""}
       <p class="notice">{notice}</p>
     {/if}

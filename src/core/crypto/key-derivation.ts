@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { toBase64 } from "./encoding";
 import type { EncString } from "./enc-string";
 import { decryptToBytes, encryptBytes } from "./encrypt.service";
@@ -40,7 +41,7 @@ export async function deriveMasterKey(
  */
 export async function stretchKey(key: SymmetricCryptoKey): Promise<SymmetricCryptoKey> {
   if (key.key.length !== 32) {
-    throw new Error(`只有 32 字节密钥需要拉伸，收到 ${key.key.length} 字节`);
+    throw new Error(t("只有 32 字节密钥需要拉伸，收到 {0} 字节", [key.key.length]));
   }
 
   const encryptionKey = await hkdfExpand(key.encryptionKey, "enc", 32);

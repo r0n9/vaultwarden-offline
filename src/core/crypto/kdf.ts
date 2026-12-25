@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { argon2idDerive } from "./argon2";
 import { pbkdf2 } from "./primitives";
 
@@ -65,7 +66,7 @@ export function validateKdfConfig(config: KdfConfig): void {
   if (config.type === KdfType.PBKDF2_SHA256) {
     const { min, max } = KdfLimits.pbkdf2;
     if (!Number.isInteger(config.iterations) || config.iterations < min || config.iterations > max) {
-      throw new Error(`PBKDF2 迭代次数必须在 ${min} 与 ${max} 之间，收到 ${config.iterations}`);
+      throw new Error(t("PBKDF2 迭代次数必须在 {0} 与 {1} 之间，收到 {2}", [min, max, config.iterations]));
     }
     return;
   }
@@ -77,12 +78,12 @@ export function validateKdfConfig(config: KdfConfig): void {
     config.iterations > iterations.max
   ) {
     throw new Error(
-      `Argon2 迭代次数必须在 ${iterations.min} 与 ${iterations.max} 之间，收到 ${config.iterations}`,
+      t("Argon2 迭代次数必须在 {0} 与 {1} 之间，收到 {2}", [iterations.min, iterations.max, config.iterations]),
     );
   }
   if (!Number.isInteger(config.memory) || config.memory < memory.min || config.memory > memory.max) {
     throw new Error(
-      `Argon2 内存必须在 ${memory.min}MiB 与 ${memory.max}MiB 之间，收到 ${config.memory}`,
+      t("Argon2 内存必须在 {0}MiB 与 {1}MiB 之间，收到 {2}", [memory.min, memory.max, config.memory]),
     );
   }
   if (
@@ -91,7 +92,7 @@ export function validateKdfConfig(config: KdfConfig): void {
     config.parallelism > parallelism.max
   ) {
     throw new Error(
-      `Argon2 并行度必须在 ${parallelism.min} 与 ${parallelism.max} 之间，收到 ${config.parallelism}`,
+      t("Argon2 并行度必须在 {0} 与 {1} 之间，收到 {2}", [parallelism.min, parallelism.max, config.parallelism]),
     );
   }
 }

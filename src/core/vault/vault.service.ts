@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   type KdfConfig,
   SymmetricCryptoKey,
@@ -67,21 +68,21 @@ interface ThrottleState {
 
 export class VaultLockedError extends Error {
   constructor() {
-    super("密码库处于锁定状态");
+    super(t("密码库处于锁定状态"));
     this.name = "VaultLockedError";
   }
 }
 
 export class InvalidMasterPasswordError extends Error {
   constructor() {
-    super("主密码不正确");
+    super(t("主密码不正确"));
     this.name = "InvalidMasterPasswordError";
   }
 }
 
 export class InvalidPinError extends Error {
   constructor() {
-    super("PIN 不正确");
+    super(t("PIN 不正确"));
     this.name = "InvalidPinError";
   }
 }
@@ -90,7 +91,7 @@ export class ThrottledError extends Error {
   readonly retryAfterMs: number;
 
   constructor(retryAfterMs: number) {
-    super(`解锁尝试过于频繁，请在 ${Math.ceil(retryAfterMs / 1000)} 秒后重试`);
+    super(t("解锁尝试过于频繁，请在 {0} 秒后重试", [Math.ceil(retryAfterMs / 1000)]));
     this.name = "ThrottledError";
     this.retryAfterMs = retryAfterMs;
   }
@@ -147,7 +148,7 @@ export async function createVault(
   options: CreateVaultOptions = {},
 ): Promise<void> {
   if ((await getMeta(storage)) != null) {
-    throw new Error("本地已存在密码库，如需重建请先清除");
+    throw new Error(t("本地已存在密码库，如需重建请先清除"));
   }
   assertPasswordPolicy(masterPassword);
 
@@ -185,7 +186,7 @@ export async function unlock(
 ): Promise<SymmetricCryptoKey> {
   const meta = await getMeta(storage);
   if (meta == null) {
-    throw new Error("本地没有密码库");
+    throw new Error(t("本地没有密码库"));
   }
 
   const throttle = await readThrottle(storage);
@@ -307,7 +308,7 @@ export async function changeMasterPassword(
 
   const meta = await getMeta(storage);
   if (meta == null) {
-    throw new Error("本地没有密码库");
+    throw new Error(t("本地没有密码库"));
   }
 
   const userKey = await unlock(storage, currentPassword);
@@ -352,7 +353,7 @@ export async function setPin(storage: VaultStorage, pin: string): Promise<void> 
   const userKey = await requireUserKey(storage);
   const meta = await getMeta(storage);
   if (meta == null) {
-    throw new Error("本地没有密码库");
+    throw new Error(t("本地没有密码库"));
   }
 
   // PIN 的 salt 独立于主密码 salt，两者互不影响。
@@ -391,10 +392,10 @@ export async function unlockWithPin(
 ): Promise<SymmetricCryptoKey> {
   const meta = await getMeta(storage);
   if (meta == null) {
-    throw new Error("本地没有密码库");
+    throw new Error(t("本地没有密码库"));
   }
   if (meta.pinWrappedUserKey == null || meta.pinSalt == null) {
-    throw new Error("未设置 PIN");
+    throw new Error(t("未设置 PIN"));
   }
 
   // 与主密码解锁共用同一套节流（无论哪种方式失败都计数）。
@@ -493,16 +494,16 @@ export async function getThrottleState(storage: VaultStorage): Promise<ThrottleS
  */
 export function validateMasterPassword(password: string): string | null {
   if (password.length === 0) {
-    return "主密码不能为空";
+    return t("主密码不能为空");
   }
   if (password.length < 8) {
-    return `至少 8 位，当前 ${password.length} 位`;
+    return t("至少 8 位，当前 {0} 位", [password.length]);
   }
   if (!/[a-zA-Z]/.test(password)) {
-    return "需同时包含字母和数字";
+    return t("需同时包含字母和数字");
   }
   if (!/\d/.test(password)) {
-    return "需同时包含字母和数字";
+    return t("需同时包含字母和数字");
   }
   return null;
 }
@@ -514,16 +515,16 @@ export function validateMasterPassword(password: string): string | null {
  */
 export function validatePin(pin: string): string | null {
   if (pin.length === 0) {
-    return "PIN 不能为空";
+    return t("PIN 不能为空");
   }
   if (pin.length < 4) {
-    return `至少 4 位，当前 ${pin.length} 位`;
+    return t("至少 4 位，当前 {0} 位", [pin.length]);
   }
   if (pin.length > 12) {
-    return "最多 12 位";
+    return t("最多 12 位");
   }
   if (!/^[a-zA-Z0-9]+$/.test(pin)) {
-    return "仅限数字和字母";
+    return t("仅限数字和字母");
   }
   return null;
 }

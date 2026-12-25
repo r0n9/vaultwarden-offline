@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 /**
  * 密码学安全随机数。
  *
@@ -7,7 +8,7 @@
 
 export function randomBytes(length: number): Uint8Array {
   if (!Number.isInteger(length) || length <= 0) {
-    throw new Error(`随机字节长度必须是正整数，收到 ${length}`);
+    throw new Error(t("随机字节长度必须是正整数，收到 {0}", [length]));
   }
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
@@ -27,7 +28,7 @@ export function randomIv(): Uint8Array {
  */
 export function randomInt(max: number): number {
   if (!Number.isInteger(max) || max <= 0) {
-    throw new Error(`上界必须是正整数，收到 ${max}`);
+    throw new Error(t("上界必须是正整数，收到 {0}", [max]));
   }
   if (max === 1) {
     return 0;

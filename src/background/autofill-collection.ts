@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import type { AutofillPageDetails } from "@/core/autofill/models";
 import { api } from "@/platform/browser-api";
 import { logger } from "@/platform/logger";
@@ -27,12 +28,12 @@ export async function resolveFillableTab(): Promise<
   const [tab] = await api().tabs.query({ active: true, currentWindow: true });
 
   if (tab?.id == null) {
-    return { error: "找不到当前标签页" };
+    return { error: t("找不到当前标签页") };
   }
 
   // chrome:// 、扩展页面、应用商店等地址不允许注入脚本。
   if (tab.url == null || !/^https?:|^file:/i.test(tab.url)) {
-    return { error: `当前页面（${tab.url ?? "未知地址"}）不允许注入脚本，请在普通网页上试。` };
+    return { error: t("当前页面（{0}）不允许注入脚本，请在普通网页上试。", [tab.url ?? t("未知地址")]) };
   }
 
   return { id: tab.id, url: tab.url };

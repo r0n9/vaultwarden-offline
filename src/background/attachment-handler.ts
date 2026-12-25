@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { decryptToBytes, encryptBytes } from "@/core/crypto";
 import type { VaultStorage } from "@/core/state/storage.port";
 import {
@@ -27,14 +28,14 @@ export async function addAttachment(
   data: ArrayBuffer,
 ): Promise<{ id: string } | { error: string }> {
   if (data.byteLength > MAX_ATTACHMENT_SIZE) {
-    return { error: `附件不能超过 ${MAX_ATTACHMENT_SIZE / 1024 / 1024} MB` };
+    return { error: t("附件不能超过 {0} MB", [MAX_ATTACHMENT_SIZE / 1024 / 1024]) };
   }
 
   try {
     const userKey = await requireUserKey(storage);
     const cipher = await getCipher(storage, cipherId);
     if (cipher == null) {
-      return { error: "条目不存在" };
+      return { error: t("条目不存在") };
     }
 
     const encrypted = await encryptBytes(new Uint8Array(data), userKey);
@@ -71,7 +72,7 @@ export async function getAttachmentBytes(
     const userKey = await requireUserKey(storage);
     const stored = await getStoredAttachment(attachmentId);
     if (stored == null) {
-      return { ok: false, message: "附件不存在" };
+      return { ok: false, message: t("附件不存在") };
     }
 
     const decrypted = await decryptToBytes(storedToEncString(stored), userKey);
@@ -90,7 +91,7 @@ export async function removeAttachment(
     await requireUserKey(storage);
     const cipher = await getCipher(storage, cipherId);
     if (cipher == null) {
-      return { ok: false, message: "条目不存在" };
+      return { ok: false, message: t("条目不存在") };
     }
 
     await deleteStoredAttachment(attachmentId);

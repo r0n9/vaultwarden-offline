@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { buildExport } from "@/core/import-export/export.service";
   import { ExportFormat } from "@/core/import-export/types";
   import { browserVaultStorage } from "@/platform/storage/browser-vault-storage";
@@ -36,8 +37,8 @@
 
       done =
         result.droppedCount > 0
-          ? `已导出 ${result.cipherCount - result.droppedCount} 条；${result.droppedCount} 条因 CSV 不支持其类型被跳过。`
-          : `已导出 ${result.cipherCount} 条到 ${result.fileName}`;
+          ? t("已导出 {0} 条；{1} 条因 CSV 不支持其类型被跳过。", [result.cipherCount - result.droppedCount, result.droppedCount])
+          : t("已导出 {0} 条到 {1}", [result.cipherCount, result.fileName]);
       password = "";
       confirmation = "";
     } catch (e) {
@@ -49,49 +50,47 @@
 </script>
 
 <section>
-  <h1>导出数据</h1>
+  <h1>{t("导出数据")}</h1>
   <p class="hint">
-    导出文件与 Bitwarden 官方格式一致，可直接导回 Vaultwarden——你的数据不被锁在这个插件里。
+    {t("导出文件与 Bitwarden 官方格式一致，可直接导回 Vaultwarden——你的数据不被锁在这个插件里。")}
   </p>
 
   <div class="field">
-    <label for="format">格式</label>
+    <label for="format">{t("格式")}</label>
     <select id="format" bind:value={format}>
-      <option value={ExportFormat.EncryptedJson}>JSON · 口令加密（推荐）</option>
-      <option value={ExportFormat.Json}>JSON · 明文</option>
-      <option value={ExportFormat.Csv}>CSV · 明文</option>
+      <option value={ExportFormat.EncryptedJson}>{t("JSON · 口令加密（推荐）")}</option>
+      <option value={ExportFormat.Json}>{t("JSON · 明文")}</option>
+      <option value={ExportFormat.Csv}>{t("CSV · 明文")}</option>
     </select>
   </div>
 
   {#if needsPassword}
     <div class="field">
-      <label for="pw">文件口令</label>
+      <label for="pw">{t("文件口令")}</label>
       <input id="pw" type="password" bind:value={password} autocomplete="new-password" />
-      <p class="hint">至少 8 位。导回时需要它，与本地主密码相互独立。</p>
+      <p class="hint">{t("至少 8 位。导回时需要它，与本地主密码相互独立。")}</p>
     </div>
     <div class="field">
-      <label for="pw2">确认口令</label>
+      <label for="pw2">{t("确认口令")}</label>
       <input id="pw2" type="password" bind:value={confirmation} autocomplete="new-password" />
       {#if confirmation !== "" && password !== confirmation}
-        <p class="hint danger">两次输入不一致</p>
+        <p class="hint danger">{t("两次输入不一致")}</p>
       {/if}
     </div>
   {:else}
     <p class="alert">
-      明文导出会把**所有密码以可读文本**写入文件。仅在立刻导入其它密码管理器时使用，
-      用完请安全删除。
+      {t("明文导出会把**所有密码以可读文本**写入文件。仅在立刻导入其它密码管理器时使用， 用完请安全删除。")}
     </p>
   {/if}
 
   {#if format === ExportFormat.Csv}
     <p class="hint">
-      CSV 是有损格式：只支持登录 / 笔记 / 卡片 / 身份四类，且会丢失 id、时间戳、
-      密码历史与 passkey。迁移请优先用 JSON。
+      {t("CSV 是有损格式：只支持登录 / 笔记 / 卡片 / 身份四类，且会丢失 id、时间戳、 密码历史与 passkey。迁移请优先用 JSON。")}
     </p>
   {/if}
 
   <button class="btn" onclick={doExport} disabled={!canExport}>
-    {busy ? "正在导出…" : "导出文件"}
+    {busy ? t("正在导出…") : t("导出文件")}
   </button>
 
   {#if error !== ""}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { CipherType } from "@/core/vault/enums";
   import type { CipherView, FolderView } from "@/core/vault/models";
   import { cipherMatchesUrl } from "@/core/vault/uri-matching";
@@ -103,7 +104,7 @@
       const clone: CipherView = {
         ...original,
         id: crypto.randomUUID(),
-        name: `${original.name}（副本）`,
+        name: t("{0}（副本）", [original.name]),
         favorite: false,
         deletedDate: undefined,
         creationDate: now,
@@ -192,17 +193,17 @@
       {@const url = cipherUrl(cipher)}
       <li class="item-row" class:recommended={recommendFirst && index === 0}>
         {#if recommendFirst && index === 0}
-          <span class="rec-badge">推荐</span>
+          <span class="rec-badge">{t("推荐")}</span>
         {/if}
         <button class="item-main" onclick={() => onOpen(cipher.id)}>
           <CipherIcon {cipher} />
           <span class="text">
             <span class="name">
-              {cipher.name || "（无名称）"}
-              {#if cipher.favorite}<span class="star" title="已收藏">★</span>{/if}
+              {cipher.name || t("（无名称）")}
+              {#if cipher.favorite}<span class="star" title={t("已收藏")}>★</span>{/if}
             </span>
             <span class="subtitle">
-              {cipherSubtitle(cipher) || CIPHER_TYPE_LABELS[cipher.type]}
+              {cipherSubtitle(cipher) || t(CIPHER_TYPE_LABELS[cipher.type])}
             </span>
           </span>
         </button>
@@ -214,8 +215,8 @@
               href={url}
               target="_blank"
               rel="noreferrer"
-              title="打开网站"
-              aria-label="打开网站"
+              title={t("打开网站")}
+              aria-label={t("打开网站")}
             >
               <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6.5 3H3v10h10V9.5M9 3h4v4M13 3l-6.5 6.5" />
@@ -226,15 +227,15 @@
             <button
               class="action"
               onclick={() => (copyMenuFor = copyMenuFor === cipher.id ? null : cipher.id)}
-              title="复制"
-              aria-label="复制"
+              title={t("复制")}
+              aria-label={t("复制")}
             >
               {copiedId === cipher.id ? "✓" : "⧉"}
             </button>
             {#if copyMenuFor === cipher.id}
               <div class="more-menu">
-                <button onclick={() => void copyValue(cipher, "username")}>复制用户名</button>
-                <button onclick={() => void copyValue(cipher, "password")}>复制密码</button>
+                <button onclick={() => void copyValue(cipher, "username")}>{t("复制用户名")}</button>
+                <button onclick={() => void copyValue(cipher, "password")}>{t("复制密码")}</button>
               </div>
             {/if}
           </div>
@@ -242,20 +243,20 @@
             <button
               class="action"
               onclick={() => (moreMenuFor = moreMenuFor === cipher.id ? null : cipher.id)}
-              title="更多"
-              aria-label="更多"
+              title={t("更多")}
+              aria-label={t("更多")}
             >
               ⋮
             </button>
             {#if moreMenuFor === cipher.id}
               <div class="more-menu">
-                <button onclick={() => autofillCipher(cipher)}>自动填充</button>
+                <button onclick={() => autofillCipher(cipher)}>{t("自动填充")}</button>
                 <button onclick={() => void toggleFavorite(cipher)}>
-                  {cipher.favorite ? "取消收藏" : "收藏"}
+                  {cipher.favorite ? t("取消收藏") : t("收藏")}
                 </button>
-                <button onclick={() => { moreMenuFor = null; onEdit(cipher.id); }}>编辑</button>
-                <button onclick={() => void cloneCipher(cipher)}>克隆</button>
-                <button class="danger" onclick={() => void deleteCipher(cipher)}>删除</button>
+                <button onclick={() => { moreMenuFor = null; onEdit(cipher.id); }}>{t("编辑")}</button>
+                <button onclick={() => void cloneCipher(cipher)}>{t("克隆")}</button>
+                <button class="danger" onclick={() => void deleteCipher(cipher)}>{t("删除")}</button>
               </div>
             {/if}
           </div>
@@ -283,12 +284,12 @@
       <input
         class="search"
         type="text"
-        placeholder="搜索名称、用户名、网址、备注…"
+        placeholder={t("搜索名称、用户名、网址、备注…")}
         bind:value={query}
         bind:this={searchInput}
       />
       {#if searching}
-        <button class="clear" onclick={() => (query = "")} title="清除搜索" aria-label="清除搜索">
+        <button class="clear" onclick={() => (query = "")} title={t("清除搜索")} aria-label={t("清除搜索")}>
           ×
         </button>
       {/if}
@@ -299,8 +300,8 @@
       class:active={showFilters}
       class:has-filter={hasFilters && !showFilters}
       onclick={() => (showFilters = !showFilters)}
-      title="筛选"
-      aria-label="筛选"
+      title={t("筛选")}
+      aria-label={t("筛选")}
     >
       <!-- 漏斗图标（内联 SVG） -->
       <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
@@ -315,7 +316,7 @@
             <div class="folder-form">
               <input
                 type="text"
-                placeholder="目录名称"
+                placeholder={t("目录名称")}
                 bind:value={newFolderName}
                 onkeydown={(e) => {
                   if (e.key === "Enter") {
@@ -334,10 +335,10 @@
                     newFolderName = "";
                   }}
                 >
-                  取消
+                  {t("取消")}
                 </button>
                 <button class="confirm" onclick={() => void addFolder()} disabled={folderBusy || newFolderName.trim() === ""}>
-                  {folderBusy ? "创建中…" : "创建"}
+                  {folderBusy ? t("创建中…") : t("创建")}
                 </button>
               </div>
             </div>
@@ -349,73 +350,73 @@
                   onCreate(Number(value) as CipherType);
                 }}
               >
-                {label}
+                {t(label)}
               </button>
             {/each}
             <div class="menu-divider"></div>
             <button class="add-folder-option" onclick={() => (addFolderMode = true)}>
-              ＋ 新增目录
+              {t("＋ 新增目录")}
             </button>
           {/if}
         </div>
       {/if}
-      <button class="new-btn" onclick={() => (showNewMenu = !showNewMenu)}>＋ 新增</button>
+      <button class="new-btn" onclick={() => (showNewMenu = !showNewMenu)}>{t("＋ 新增")}</button>
     </div>
   </div>
 
   {#if showFilters}
     <div class="filters">
       <div class="field">
-        <label for="folder-filter">目录</label>
+        <label for="folder-filter">{t("目录")}</label>
         <select id="folder-filter" bind:value={folderFilter}>
-          <option value="">全部目录</option>
-          <option value="none">无目录</option>
+          <option value="">{t("全部目录")}</option>
+          <option value="none">{t("无目录")}</option>
           {#each folders as folder (folder.id)}
             <option value={folder.id}>{folder.name}</option>
           {/each}
         </select>
       </div>
       <div class="field">
-        <label for="type-filter">类型</label>
+        <label for="type-filter">{t("类型")}</label>
         <select id="type-filter" bind:value={typeFilter}>
-          <option value="">全部类型</option>
+          <option value="">{t("全部类型")}</option>
           {#each Object.entries(CIPHER_TYPE_LABELS) as [value, label] (value)}
-            <option value={value}>{label}</option>
+            <option value={value}>{t(label)}</option>
           {/each}
         </select>
       </div>
       <label class="trash-toggle">
         <input type="checkbox" bind:checked={trashOnly} />
-        回收站
+        {t("回收站")}
       </label>
     </div>
   {/if}
 
   <div class="scroll-area">
     {#if trashOnly}
-      <h3 class="section">回收站</h3>
+      <h3 class="section">{t("回收站")}</h3>
       {#if trashItems.length === 0}
-        <p class="empty">回收站是空的。</p>
+        <p class="empty">{t("回收站是空的。")}</p>
       {:else}
         {@render itemList(trashItems)}
       {/if}
     {:else if searching}
-      <h3 class="section">搜索结果</h3>
+      <h3 class="section">{t("搜索结果")}</h3>
       {#if searchResults.length === 0}
-        <p class="empty">没有匹配「{query.trim()}」的条目。</p>
+        <p class="empty">{t("没有匹配「{0}」的条目。", [query.trim()])}</p>
       {:else}
         {@render itemList(searchResults)}
       {/if}
     {:else}
       {#if filteredSiteMatches.length > 0}
-        <h3 class="section">自动填充建议（{filteredSiteMatches.length}）</h3>
+        <h3 class="section">{t("自动填充建议（{0}）", [filteredSiteMatches.length])}</h3>
         {@render itemList(filteredSiteMatches, true)}
       {/if}
 
-      <h3 class="section">全部项目（{allItems.length}）</h3>
+      <h3 class="section">{t("全部项目（{0}）", [allItems.length])}</h3>
       {#if allItems.length === 0}
         <p class="empty">
-          {hasFilters ? "没有符合筛选条件的条目。" : "密码库是空的，点右上角「＋ 新增」创建第一条。"}
+          {hasFilters ? t("没有符合筛选条件的条目。") : t("密码库是空的，点右上角「＋ 新增」创建第一条。")}
         </p>
       {:else}
         {@render itemList(allItems)}

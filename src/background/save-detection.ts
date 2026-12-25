@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import type { VaultStorage } from "@/core/state/storage.port";
 import { VaultStatus } from "@/core/state/vault-status";
 import { decryptCipher } from "@/core/vault/cipher-encryption";
@@ -120,9 +121,9 @@ export async function commitSave(
 /** 条目名称用站点主机名（含端口，如 192.168.2.4:3000），去掉 www 前缀。 */
 function safeHostname(url: string): string {
   try {
-    return hostWithPort(url)?.replace(/^www\./, "") ?? "未命名站点";
+    return hostWithPort(url)?.replace(/^www\./, "") ?? t("未命名站点");
   } catch {
-    return "未命名站点";
+    return t("未命名站点");
   }
 }
 

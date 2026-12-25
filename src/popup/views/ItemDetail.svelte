@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, currentLocale } from "@/popup/lib/i18n.svelte";
   import { CipherRepromptType, CipherType } from "@/core/vault/enums";
   import type { CipherView, FolderView } from "@/core/vault/models";
   import { CIPHER_TYPE_LABELS } from "@/core/vault/vault-search";
@@ -75,7 +76,7 @@
         data,
       });
       if (result?.ok !== true) {
-        attachmentError = result?.message ?? "上传失败";
+        attachmentError = result?.message ?? t("上传失败");
         return;
       }
       await onAttachmentsChanged();
@@ -93,7 +94,7 @@
     try {
       const result = await sendMessage("attachment:get", { attachmentId });
       if (result?.ok !== true || result.data == null) {
-        attachmentError = result?.message ?? "下载失败";
+        attachmentError = result?.message ?? t("下载失败");
         return;
       }
       const blob = new Blob([result.data], { type: "application/octet-stream" });
@@ -119,7 +120,7 @@
         attachmentId,
       });
       if (result?.ok !== true) {
-        attachmentError = result?.message ?? "删除失败";
+        attachmentError = result?.message ?? t("删除失败");
         return;
       }
       await onAttachmentsChanged();
@@ -173,7 +174,7 @@
         verified = true;
         repromptPassword = "";
       } else {
-        repromptError = "主密码不正确";
+        repromptError = t("主密码不正确");
       }
     } finally {
       verifying = false;
@@ -182,51 +183,51 @@
 </script>
 
 <div class="detail">
-  <button class="back" onclick={onBack}>‹ 返回</button>
+  <button class="back" onclick={onBack}>{t("‹ 返回")}</button>
 
   <header class="head">
     <CipherIcon {cipher} size={40} />
     <div class="title">
-      <h1>{cipher.name || "（无名称）"}</h1>
-      <p class="hint">{CIPHER_TYPE_LABELS[cipher.type]}{folderName == null ? "" : ` · ${folderName}`}</p>
+      <h1>{cipher.name || t("（无名称）")}</h1>
+      <p class="hint">{t(CIPHER_TYPE_LABELS[cipher.type])}{folderName == null ? "" : ` · ${folderName}`}</p>
     </div>
-    <button class="star" onclick={onToggleFavorite} title={cipher.favorite ? "取消收藏" : "收藏"}>
+    <button class="star" onclick={onToggleFavorite} title={cipher.favorite ? t("取消收藏") : t("收藏")}>
       {cipher.favorite ? "★" : "☆"}
     </button>
   </header>
 
   {#if inTrash}
-    <p class="alert">此条目在回收站中，删除于 {new Date(cipher.deletedDate!).toLocaleString()}</p>
+    <p class="alert">{t("此条目在回收站中，删除于 {0}", [new Date(cipher.deletedDate!).toLocaleString(currentLocale())])}</p>
   {/if}
 
   {#if !unlocked}
     <form class="reprompt" onsubmit={verify}>
-      <p class="hint">该条目要求重新验证主密码后才能查看。</p>
+      <p class="hint">{t("该条目要求重新验证主密码后才能查看。")}</p>
       <input type="password" bind:value={repromptPassword} autocomplete="current-password" />
       {#if repromptError !== ""}<p class="alert">{repromptError}</p>{/if}
       <button class="btn" type="submit" disabled={verifying || repromptPassword === ""}>
-        {verifying ? "验证中…" : "验证"}
+        {verifying ? t("验证中…") : t("验证")}
       </button>
     </form>
   {:else}
     <div class="fields">
       {#if cipher.type === CipherType.Login}
         {#if cipher.login?.username}
-          <CopyRow label="用户名" value={cipher.login.username} />
+          <CopyRow label={t("用户名")} value={cipher.login.username} />
         {/if}
         {#if cipher.login?.password}
-          <CopyRow label="密码" value={cipher.login.password} secret />
+          <CopyRow label={t("密码")} value={cipher.login.password} secret />
         {/if}
         {#if cipher.login?.totp}
           <div class="totp-row">
-            <span class="totp-label">动态验证码</span>
+            <span class="totp-label">{t("动态验证码")}</span>
             <TotpDisplay totpValue={cipher.login.totp} />
           </div>
-          <CopyRow label="验证器密钥" value={cipher.login.totp} secret />
+          <CopyRow label={t("验证器密钥")} value={cipher.login.totp} secret />
         {/if}
         {#each cipher.login?.uris ?? [] as entry, index (index)}
           {#if entry.uri}
-            <CopyRow label={`网址 ${index + 1}`} value={entry.uri} href={entry.uri} />
+            <CopyRow label={t("网址 {0}", [index + 1])} value={entry.uri} href={entry.uri} />
           {/if}
         {/each}
       {:else}
@@ -234,7 +235,7 @@
           {@const value = readPayload(cipher, spec.key)}
           {#if value !== ""}
             <CopyRow
-              label={spec.label}
+              label={t(spec.label)}
               {value}
               secret={spec.secret === true}
               multiline={spec.multiline === true}
@@ -246,7 +247,7 @@
       {#each cipher.fields ?? [] as field, index (index)}
         {#if field.name != null || field.value != null}
           <CopyRow
-            label={field.name ?? "自定义字段"}
+            label={field.name ?? t("自定义字段")}
             value={field.value ?? ""}
             secret={field.type === 1}
           />
@@ -254,15 +255,15 @@
       {/each}
 
       {#if cipher.notes}
-        <CopyRow label="备注" value={cipher.notes} multiline />
+        <CopyRow label={t("备注")} value={cipher.notes} multiline />
       {/if}
 
       {#if (cipher.passwordHistory?.length ?? 0) > 0}
         <details class="history">
-          <summary>密码历史（{cipher.passwordHistory!.length}）</summary>
+          <summary>{t("密码历史（{0}）", [cipher.passwordHistory!.length])}</summary>
           {#each cipher.passwordHistory! as entry, index (index)}
             <CopyRow
-              label={new Date(entry.lastUsedDate).toLocaleString()}
+              label={new Date(entry.lastUsedDate).toLocaleString(currentLocale())}
               value={entry.password}
               secret
             />
@@ -271,7 +272,7 @@
       {/if}
 
       <details class="history" open={false}>
-        <summary>附件（{cipher.attachments?.length ?? 0}）</summary>
+        <summary>{t("附件（{0}）", [cipher.attachments?.length ?? 0])}</summary>
 
         {#if attachmentError !== ""}
           <p class="alert">{attachmentError}</p>
@@ -287,8 +288,8 @@
                   type="button"
                   onclick={() => void downloadAttachment(attachment.id, attachment.fileName)}
                   disabled={attachmentBusy}
-                  title="下载"
-                  aria-label="下载"
+                  title={t("下载")}
+                  aria-label={t("下载")}
                 >
                   ⤓
                 </button>
@@ -296,8 +297,8 @@
                   type="button"
                   onclick={() => void deleteAttachmentFile(attachment.id)}
                   disabled={attachmentBusy}
-                  title="删除"
-                  aria-label="删除"
+                  title={t("删除")}
+                  aria-label={t("删除")}
                 >
                   ×
                 </button>
@@ -305,7 +306,7 @@
             {/each}
           </ul>
         {:else}
-          <p class="hint">还没有附件。</p>
+          <p class="hint">{t("还没有附件。")}</p>
         {/if}
 
         <label class="add-attachment">
@@ -315,47 +316,46 @@
             disabled={attachmentBusy}
             hidden
           />
-          <span class="add-link">{attachmentBusy ? "处理中…" : "＋ 添加附件"}</span>
+          <span class="add-link">{attachmentBusy ? t("处理中…") : t("＋ 添加附件")}</span>
         </label>
       </details>
     </div>
 
     <dl class="meta">
-      <dt>创建</dt>
-      <dd>{new Date(cipher.creationDate).toLocaleString()}</dd>
-      <dt>修改</dt>
-      <dd>{new Date(cipher.revisionDate).toLocaleString()}</dd>
+      <dt>{t("创建")}</dt>
+      <dd>{new Date(cipher.creationDate).toLocaleString(currentLocale())}</dd>
+      <dt>{t("修改")}</dt>
+      <dd>{new Date(cipher.revisionDate).toLocaleString(currentLocale())}</dd>
     </dl>
 
     <div class="actions">
       {#if inTrash}
-        <button class="btn btn-secondary" onclick={onRestore}>恢复</button>
+        <button class="btn btn-secondary" onclick={onRestore}>{t("恢复")}</button>
         {#if confirmingPurge}
-          <p class="alert">永久删除不可恢复，确定？</p>
+          <p class="alert">{t("永久删除不可恢复，确定？")}</p>
           <div class="row">
-            <button class="btn btn-secondary" onclick={() => (confirmingPurge = false)}>取消</button>
-            <button class="btn btn-danger" onclick={onPurge}>确认删除</button>
+            <button class="btn btn-secondary" onclick={() => (confirmingPurge = false)}>{t("取消")}</button>
+            <button class="btn btn-danger" onclick={onPurge}>{t("确认删除")}</button>
           </div>
         {:else}
-          <button class="btn btn-danger" onclick={() => (confirmingPurge = true)}>永久删除</button>
+          <button class="btn btn-danger" onclick={() => (confirmingPurge = true)}>{t("永久删除")}</button>
         {/if}
       {:else}
         {#if canAutofill}
           <button class="btn" onclick={fillToPage} disabled={filling}>
-            {filling ? "正在填充…" : "填充到当前页"}
+            {filling ? t("正在填充…") : t("填充到当前页")}
           </button>
 
           {#if fillResult != null}
             {#if fillResult.ok}
               <p class="fill-ok">
-                已填充 {fillResult.filled} 个字段{fillResult.frames != null && fillResult.frames > 1
-                  ? `（跨 ${fillResult.frames} 个框架）`
+                {t("已填充 {0} 个字段", [fillResult.filled])}{fillResult.frames != null && fillResult.frames > 1
+                  ? t("（跨 {0} 个框架）", [fillResult.frames])
                   : ""}
               </p>
               {#if fillResult.urlMatches === false}
                 <p class="alert">
-                  注意：该条目保存的网址与当前站点不一致。确认这是你想登录的站点，
-                  钓鱼页面正是靠仿冒地址骗取密码。
+                  {t("注意：该条目保存的网址与当前站点不一致。确认这是你想登录的站点， 钓鱼页面正是靠仿冒地址骗取密码。")}
                 </p>
               {/if}
             {:else}
@@ -364,8 +364,8 @@
           {/if}
         {/if}
 
-        <button class="btn btn-secondary" onclick={onEdit}>编辑</button>
-        <button class="btn btn-danger" onclick={onDelete}>移入回收站</button>
+        <button class="btn btn-secondary" onclick={onEdit}>{t("编辑")}</button>
+        <button class="btn btn-danger" onclick={onDelete}>{t("移入回收站")}</button>
       {/if}
     </div>
   {/if}

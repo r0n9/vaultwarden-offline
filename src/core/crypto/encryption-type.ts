@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 /**
  * 密文类型标识，与 Bitwarden 的 `EncryptionType` 数值严格一致 —— 它就是
  * EncString 里点号前的那个数字，改动即意味着与 Vaultwarden 不再互通。
@@ -39,7 +40,7 @@ export const EXPECTED_PART_COUNT: Record<number, number> = {
 
 export function encryptionTypeName(type: number): string {
   const entry = Object.entries(EncryptionType).find(([, value]) => value === type);
-  return entry?.[0] ?? `未知类型(${type})`;
+  return entry?.[0] ?? t("未知类型({0})", [type]);
 }
 
 /** 本项目当前支持解密的类型。 */

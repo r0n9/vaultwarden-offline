@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   VaultTimeoutAction,
   VaultTimeoutType,
@@ -59,6 +60,9 @@ import { registerBadgeTriggers, updateMatchBadge } from "./badge";
 import { pickShortcutTarget } from "./shortcut";
 import { consumePendingFill } from "./resume-fill";
 import { openUnlockUi, promptUnlockForFill } from "./unlock-prompt";
+import { loadLanguage } from "@/platform/i18n";
+import { addListener } from "@/platform/browser-api";
+import { StorageKeys } from "@/core/state/storage-keys";
 
 /**
  * 背景 service worker。
@@ -126,7 +130,7 @@ async function checkInactivityTimeout(): Promise<void> {
   const lastActivity = await getLastActivity(vaultStorage);
 
   if (shouldTimeoutByInactivity(settings.vaultTimeout, lastActivity, Date.now())) {
-    await applyTimeoutAction(`无操作超过 ${String(settings.vaultTimeout)} 分钟`);
+    await applyTimeoutAction(t("无操作超过 {0} 分钟", [String(settings.vaultTimeout)]));
   }
 }
 
@@ -237,6 +241,8 @@ registerHandlers({
 
   "settings:save": async (patch) => {
     const settings = await saveSettings(vaultStorage, patch);
+    await loadLanguage();
+    await refreshContextMenu(vaultStorage);
     await applyIdleDetection(settings.vaultTimeout);
     return settings;
   },
@@ -358,11 +364,17 @@ registerHandlers({
     const result = await removeAttachment(vaultStorage, cipherId, attachmentId);
     return result.ok
       ? { ok: true, value: { ok: true as const } }
-      : { ok: false, code: ErrorCode.Unexpected, message: result.message ?? "删除附件失败" };
+      : { ok: false, code: ErrorCode.Unexpected, message: result.message ?? t("删除附件失败") };
   },
-});
+}, loadLanguage);
 
 // --- 生命周期与事件 -------------------------------------------------------
+
+addListener(api().storage.onChanged, (changes, area) => {
+  if (area === "local" && changes[StorageKeys.Settings] != null) {
+    void refreshContextMenu(vaultStorage);
+  }
+});
 
 /** 仅在选择"系统空闲时锁定"时才注册空闲检测，避免无谓的系统调用。 */
 async function applyIdleDetection(timeout: unknown): Promise<void> {
@@ -413,7 +425,7 @@ api().idle.onStateChanged.addListener((state) => {
       return;
     }
     if (state === "idle" || state === "locked") {
-      await applyTimeoutAction(`系统进入 ${state} 状态`);
+      await applyTimeoutAction(t("系统进入 {0} 状态", [state]));
     }
   })();
 });
@@ -433,7 +445,7 @@ api().runtime.onConnect.addListener((port) => {
     void (async () => {
       const settings = await getSettings(vaultStorage);
       if (settings.vaultTimeout === VaultTimeoutType.Immediately) {
-        await applyTimeoutAction("弹窗关闭");
+        await applyTimeoutAction(t("弹窗关闭"));
       } else {
         await touchActivity(vaultStorage);
       }

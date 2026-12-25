@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 /**
  * WebCrypto 原语封装。
  *
@@ -13,7 +14,7 @@ export type HashAlgorithm = "SHA-256" | "SHA-512";
 function subtle(): SubtleCrypto {
   const c = globalThis.crypto;
   if (c?.subtle == null) {
-    throw new Error("当前环境不提供 WebCrypto（需要安全上下文）");
+    throw new Error(t("当前环境不提供 WebCrypto（需要安全上下文）"));
   }
   return c.subtle;
 }
@@ -98,10 +99,10 @@ export async function hkdfExpand(
   const HASH_LENGTH = 32;
 
   if (outputByteSize > 255 * HASH_LENGTH) {
-    throw new Error("HKDF 输出长度超过上限（255 × HashLen）");
+    throw new Error(t("HKDF 输出长度超过上限（255 × HashLen）"));
   }
   if (prk.length < HASH_LENGTH) {
-    throw new Error(`HKDF 的 prk 至少需要 ${HASH_LENGTH} 字节，收到 ${prk.length}`);
+    throw new Error(t("HKDF 的 prk 至少需要 {0} 字节，收到 {1}", [HASH_LENGTH, prk.length]));
   }
 
   const infoBytes = asBytes(info);

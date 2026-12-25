@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { api, vendor } from "@/platform/browser-api";
   import { sendMessage } from "@/platform/messaging";
 
@@ -29,27 +30,27 @@
 
 <div class="subpage">
   <div class="subpage-head">
-    <button class="back" onclick={onBack} aria-label="返回">‹</button>
-    <h1>自动填充</h1>
+    <button class="back" onclick={onBack} aria-label={t("返回")}>‹</button>
+    <h1>{t("自动填充")}</h1>
   </div>
 
   <section class="panel">
-    <button class="btn btn-secondary" onclick={onCollect}>检测当前页面字段</button>
-    <p class="hint">在打开的站点页面上识别登录表单与字段结构。</p>
+    <button class="btn btn-secondary" onclick={onCollect}>{t("检测当前页面字段")}</button>
+    <p class="hint">{t("在打开的站点页面上识别登录表单与字段结构。")}</p>
   </section>
 
   <section class="panel">
     <button class="shortcut-row" onclick={openShortcutsPage}>
       <span>
-        <span class="shortcut-label">自动填充快捷键</span>
+        <span class="shortcut-label">{t("自动填充快捷键")}</span>
         <span class="shortcut-value">
-          {autofillShortcut !== "" ? autofillShortcut : "未设置，点击配置"}
+          {autofillShortcut !== "" ? autofillShortcut : t("未设置，点击配置")}
         </span>
       </span>
       <span class="shortcut-open">↗</span>
     </button>
     <p class="hint">
-      若快捷键被其他扩展占用，Chrome 可能不会分配——点击上方前往快捷键管理页手动设置。
+      {t("若快捷键被其他扩展占用，Chrome 可能不会分配——点击上方前往快捷键管理页手动设置。")}
     </p>
   </section>
 </div>

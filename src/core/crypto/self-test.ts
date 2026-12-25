@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { EncString } from "./enc-string";
 import { EncryptionType } from "./encryption-type";
 import { fromHex, toHex, toUtf8Bytes } from "./encoding";
@@ -65,7 +66,7 @@ const CHECKS: Check[] = [
     run: async () => {
       const derived = toHex(await pbkdf2("password", "salt", 1, 32, "SHA-256"));
       assertEqual(derived, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b");
-      return "通行向量";
+      return t("通行向量");
     },
   },
   {
@@ -76,10 +77,10 @@ const CHECKS: Check[] = [
 
       const encrypted = await encryptString(plaintext, key);
       if (encrypted.encryptionType !== EncryptionType.AesCbc256_HmacSha256_B64) {
-        throw new Error(`密文类型应为 2，实为 ${encrypted.encryptionType}`);
+        throw new Error(t("密文类型应为 2，实为 {0}", [encrypted.encryptionType]));
       }
       assertEqual(await decryptToString(encrypted, key), plaintext);
-      return "type 2 密文";
+      return t("type 2 密文");
     },
   },
   {
@@ -100,9 +101,9 @@ const CHECKS: Check[] = [
       try {
         await decryptToString(forged, key);
       } catch {
-        return "篡改已被拒绝";
+        return t("篡改已被拒绝");
       }
-      throw new Error("篡改的密文竟然解密成功了");
+      throw new Error(t("篡改的密文竟然解密成功了"));
     },
   },
   {
@@ -116,7 +117,7 @@ const CHECKS: Check[] = [
 
       const unwrapped = await unwrapKey(await wrapKey(userKey, masterKey), masterKey);
       assertEqual(unwrapped.toBase64(), userKey.toBase64());
-      return "64 字节 UserKey";
+      return t("64 字节 UserKey");
     },
   },
   {
@@ -131,9 +132,9 @@ const CHECKS: Check[] = [
 
       assertEqual(toHex(first), toHex(second));
       if (first.length !== 32) {
-        throw new Error(`应输出 32 字节，实为 ${first.length}`);
+        throw new Error(t("应输出 32 字节，实为 {0}", [first.length]));
       }
-      return "WASM 加载正常";
+      return t("WASM 加载正常");
     },
   },
 ];
@@ -146,14 +147,14 @@ export async function runCryptoSelfTest(): Promise<SelfTestResult[]> {
     try {
       const detail = await check.run();
       results.push({
-        name: check.name,
+        name: t(check.name),
         passed: true,
         detail,
         durationMs: performance.now() - start,
       });
     } catch (e) {
       results.push({
-        name: check.name,
+        name: t(check.name),
         passed: false,
         detail: e instanceof Error ? e.message : String(e),
         durationMs: performance.now() - start,
@@ -166,6 +167,6 @@ export async function runCryptoSelfTest(): Promise<SelfTestResult[]> {
 
 function assertEqual(actual: string, expected: string): void {
   if (actual !== expected) {
-    throw new Error(`期望 ${expected.slice(0, 16)}… 实得 ${actual.slice(0, 16)}…`);
+    throw new Error(t("期望 {0}… 实得 {1}…", [expected.slice(0, 16), actual.slice(0, 16)]));
   }
 }

@@ -1,6 +1,10 @@
 <script lang="ts">
+  import { t, refreshLanguage, currentLocale } from "@/popup/lib/i18n.svelte";
+  import { normalizeLanguage } from "@/core/i18n";
   import { KdfType } from "@/core/crypto";
-  import type { Settings } from "@/core/state/settings";
+  import { normalizeSettings, type Settings } from "@/core/state/settings";
+  import { StorageKeys } from "@/core/state/storage-keys";
+  import { addListener, api } from "@/platform/browser-api";
   import { validateMasterPassword } from "@/core/vault/vault.service";
   import type { FolderView } from "@/core/vault/models";
   import { sendMessage } from "@/platform/messaging";
@@ -34,6 +38,25 @@
   let screen = $state<string | null>(null);
 
   let settings = $state<Settings | null>(null);
+  let languageBusy = $state(false);
+  let languageError = $state("");
+
+  async function updateLanguage(event: Event) {
+    languageBusy = true;
+    languageError = "";
+    try {
+      const language = normalizeLanguage((event.currentTarget as HTMLSelectElement).value);
+      const saved = await sendMessage("settings:save", { language });
+      if (saved == null) {
+        languageError = t("背景服务未响应，请重试");
+        return;
+      }
+      settings = saved;
+      await refreshLanguage();
+    } finally {
+      languageBusy = false;
+    }
+  }
 
   let notice = $state("");
 
@@ -58,15 +81,21 @@
     void (async () => {
       settings = (await sendMessage("settings:get")) ?? null;
     })();
+    return addListener(api().storage.onChanged, (changes, area) => {
+      const change = changes[StorageKeys.Settings];
+      if (area === "local" && change != null) {
+        settings = normalizeSettings(change.newValue);
+      }
+    });
   });
 
   const kdfLabel = $derived(
     summary.kdfType === KdfType.Argon2id
       ? "Argon2id"
-      : `PBKDF2-SHA256 · ${(summary.kdfIterations ?? 0).toLocaleString()} 轮`,
+      : t("PBKDF2-SHA256 · {0} 轮", [(summary.kdfIterations ?? 0).toLocaleString(currentLocale())]),
   );
 
-  const newPasswordError = $derived(validateMasterPassword(newPassword));
+  const newPasswordError = $derived.by(() => { currentLocale(); return validateMasterPassword(newPassword); });
   const newPasswordMismatch = $derived(
     newPasswordConfirm.length > 0 && newPassword !== newPasswordConfirm,
   );
@@ -87,9 +116,9 @@
         currentPassword = "";
         newPassword = "";
         newPasswordConfirm = "";
-        notice = "主密码已更新。";
+        notice = t("主密码已更新。");
       } else {
-        passwordChangeError = result?.message ?? "修改失败";
+        passwordChangeError = result?.message ?? t("修改失败");
       }
     } finally {
       passwordChangeBusy = false;
@@ -112,13 +141,13 @@
         masterPassword: clearDataPassword,
       });
       if (verification?.valid !== true) {
-        clearDataError = "主密码不正确";
+        clearDataError = t("主密码不正确");
         return;
       }
       await sendMessage("vault:clearData");
       clearDataMode = false;
       clearDataPassword = "";
-      notice = "密码库数据已清空（条目与文件夹），主密码保持不变。";
+      notice = t("密码库数据已清空（条目与文件夹），主密码保持不变。");
       onChanged();
     } finally {
       clearDataBusy = false;
@@ -136,7 +165,7 @@
         masterPassword: destroyPassword,
       });
       if (verification?.valid !== true) {
-        destroyError = "主密码不正确";
+        destroyError = t("主密码不正确");
         return;
       }
       await sendMessage("vault:clear");
@@ -149,26 +178,26 @@
   }
 
   /** 设置首页的二级菜单项（分组）。 */
-  const MENU_GROUPS = [
+  const MENU_GROUPS = $derived([
     {
-      label: "常规",
+      label: t("常规"),
       items: [
-        { key: "appearance", title: "外观", desc: "跟随系统 / 浅色 / 深色" },
-        { key: "favicon", title: "网站图标", desc: "图标来源与隐私" },
-        { key: "autolock", title: "自动锁定", desc: "锁定时机与超时动作" },
-        { key: "autofill", title: "自动填充", desc: "字段检测与快捷键" },
-        { key: "pin", title: "解锁方式", desc: "PIN 快捷解锁" },
+        { key: "appearance", title: t("外观"), desc: t("跟随系统 / 浅色 / 深色") },
+        { key: "favicon", title: t("网站图标"), desc: t("图标来源与隐私") },
+        { key: "autolock", title: t("自动锁定"), desc: t("锁定时机与超时动作") },
+        { key: "autofill", title: t("自动填充"), desc: t("字段检测与快捷键") },
+        { key: "pin", title: t("解锁方式"), desc: t("PIN 快捷解锁") },
       ],
     },
     {
-      label: "数据管理",
+      label: t("数据管理"),
       items: [
-        { key: "folders", title: "文件夹", desc: "管理条目分类" },
-        { key: "data", title: "数据", desc: "导入 / 导出 / 回收站" },
-        { key: "selftest", title: "加密自检", desc: "验证加密原语正确性" },
+        { key: "folders", title: t("文件夹"), desc: t("管理条目分类") },
+        { key: "data", title: t("数据"), desc: t("导入 / 导出 / 回收站") },
+        { key: "selftest", title: t("加密自检"), desc: t("验证加密原语正确性") },
       ],
     },
-  ] as const;
+  ] as const);
 </script>
 
 {#if screen === "appearance"}
@@ -214,20 +243,35 @@
     {/if}
 
     <section class="panel">
-      <h2>密码库</h2>
+      <h2>{t("密码库")}</h2>
       <dl>
-        <dt>条目</dt>
+        <dt>{t("条目")}</dt>
         <dd>{cipherCount}</dd>
-        <dt>文件夹</dt>
+        <dt>{t("文件夹")}</dt>
         <dd>{folders.length}</dd>
-        <dt>密钥派生</dt>
+        <dt>{t("密钥派生")}</dt>
         <dd>{kdfLabel}</dd>
-        <dt>加载耗时</dt>
+        <dt>{t("加载耗时")}</dt>
         <dd>{loadMs.toFixed(0)} ms</dd>
-        <dt>创建于</dt>
-        <dd>{summary.createdAt == null ? "—" : new Date(summary.createdAt).toLocaleDateString()}</dd>
+        <dt>{t("创建于")}</dt>
+        <dd>{summary.createdAt == null ? "—" : new Date(summary.createdAt).toLocaleDateString(currentLocale())}</dd>
       </dl>
     </section>
+
+    {#if settings != null}
+      <section class="panel">
+        <div class="field">
+          <label for="interface-language">{t("语言")}</label>
+          <select id="interface-language" value={settings.language} onchange={updateLanguage} disabled={languageBusy}>
+            <option value="system">{t("跟随浏览器")}</option>
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+          </select>
+          <p class="hint">{t("自动根据浏览器界面语言选择中文或英语，也可手动指定。")}</p>
+          {#if languageError !== ""}<p class="alert">{languageError}</p>{/if}
+        </div>
+      </section>
+    {/if}
 
     {#each MENU_GROUPS as group (group.label)}
       <div class="menu-group">
@@ -247,27 +291,27 @@
     {/each}
 
     <section class="panel">
-      <button class="btn btn-secondary" onclick={lockNow}>立即锁定</button>
-      <p class="hint">锁定后需重新输入主密码或 PIN 解锁，不会删除任何数据。</p>
+      <button class="btn btn-secondary" onclick={lockNow}>{t("立即锁定")}</button>
+      <p class="hint">{t("锁定后需重新输入主密码或 PIN 解锁，不会删除任何数据。")}</p>
     </section>
 
     <section class="panel danger">
-      <h2>危险区</h2>
+      <h2>{t("危险区")}</h2>
 
       {#if passwordChangeMode}
         <div class="field">
-          <label for="cur-pw">当前主密码</label>
+          <label for="cur-pw">{t("当前主密码")}</label>
           <input id="cur-pw" type="password" bind:value={currentPassword} autocomplete="current-password" />
         </div>
         <div class="field">
-          <label for="new-pw">新主密码</label>
+          <label for="new-pw">{t("新主密码")}</label>
           <input id="new-pw" type="password" bind:value={newPassword} autocomplete="new-password" />
           {#if newPassword.length > 0 && newPasswordError != null}
             <p class="hint invalid">{newPasswordError}</p>
           {/if}
         </div>
         <div class="field">
-          <label for="new-pw2">确认新主密码</label>
+          <label for="new-pw2">{t("确认新主密码")}</label>
           <input
             id="new-pw2"
             type="password"
@@ -275,7 +319,7 @@
             autocomplete="new-password"
           />
           {#if newPasswordMismatch}
-            <p class="hint invalid">两次输入不一致</p>
+            <p class="hint invalid">{t("两次输入不一致")}</p>
           {/if}
         </div>
         {#if passwordChangeError !== ""}
@@ -292,26 +336,26 @@
               passwordChangeError = "";
             }}
           >
-            取消
+            {t("取消")}
           </button>
           <button
             class="btn"
             onclick={() => void submitPasswordChange()}
             disabled={passwordChangeBusy || currentPassword === "" || newPasswordError != null || newPasswordMismatch}
           >
-            {passwordChangeBusy ? "修改中…" : "确认修改"}
+            {passwordChangeBusy ? t("修改中…") : t("确认修改")}
           </button>
         </div>
       {:else}
         <button class="btn btn-secondary" onclick={() => (passwordChangeMode = true)}>
-          修改主密码
+          {t("修改主密码")}
         </button>
       {/if}
 
       {#if clearDataMode}
-        <p class="alert">将删除全部条目与文件夹，密码库本身（主密码、PIN）保留。请输入主密码确认。</p>
+        <p class="alert">{t("将删除全部条目与文件夹，密码库本身（主密码、PIN）保留。请输入主密码确认。")}</p>
         <div class="field">
-          <label for="clear-data-pw">主密码</label>
+          <label for="clear-data-pw">{t("主密码")}</label>
           <input
             id="clear-data-pw"
             type="password"
@@ -336,24 +380,24 @@
               clearDataError = "";
             }}
           >
-            取消
+            {t("取消")}
           </button>
           <button
             class="btn btn-danger"
             onclick={() => void verifyAndClearData()}
             disabled={clearDataBusy || clearDataPassword === ""}
           >
-            {clearDataBusy ? "验证中…" : "确认清空"}
+            {clearDataBusy ? t("验证中…") : t("确认清空")}
           </button>
         </div>
       {:else}
-        <button class="btn btn-secondary" onclick={() => (clearDataMode = true)}>清空密码库数据</button>
+        <button class="btn btn-secondary" onclick={() => (clearDataMode = true)}>{t("清空密码库数据")}</button>
       {/if}
 
       {#if confirmingClear}
-        <p class="alert">销毁后无法恢复。请输入主密码确认操作。</p>
+        <p class="alert">{t("销毁后无法恢复。请输入主密码确认操作。")}</p>
         <div class="field">
-          <label for="destroy-pw">主密码</label>
+          <label for="destroy-pw">{t("主密码")}</label>
           <input
             id="destroy-pw"
             type="password"
@@ -378,19 +422,19 @@
               destroyError = "";
             }}
           >
-            取消
+            {t("取消")}
           </button>
           <button
             class="btn btn-danger"
             onclick={() => void destroyVault()}
             disabled={destroyBusy || destroyPassword === ""}
           >
-            {destroyBusy ? "验证中…" : "确认销毁"}
+            {destroyBusy ? t("验证中…") : t("确认销毁")}
           </button>
         </div>
       {:else}
         <button class="btn btn-danger" onclick={() => (confirmingClear = true)}>
-          销毁本地密码库
+          {t("销毁本地密码库")}
         </button>
       {/if}
     </section>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import {
     CHARACTER_SETS,
     generatePassphrase,
@@ -78,16 +79,16 @@
 
 <div class="generator">
   <div class="kinds">
-    <button class:active={kind === "password"} onclick={() => (kind = "password")}>密码</button>
+    <button class:active={kind === "password"} onclick={() => (kind = "password")}>{t("密码")}</button>
     <button class:active={kind === "passphrase"} onclick={() => (kind = "passphrase")}>
-      密码短语
+      {t("密码短语")}
     </button>
-    <button class:active={kind === "username"} onclick={() => (kind = "username")}>用户名</button>
+    <button class:active={kind === "username"} onclick={() => (kind = "username")}>{t("用户名")}</button>
   </div>
 
   {#if kind === "password"}
     <div class="field">
-      <label for="plen">长度</label>
+      <label for="plen">{t("长度")}</label>
       <div class="range-row">
         <input
           id="plen"
@@ -102,15 +103,15 @@
     </div>
 
     <div class="charsets">
-      <label><input type="checkbox" bind:checked={useLowercase} /> 小写 a-z</label>
-      <label><input type="checkbox" bind:checked={useUppercase} /> 大写 A-Z</label>
-      <label><input type="checkbox" bind:checked={useDigits} /> 数字 0-9</label>
-      <label><input type="checkbox" bind:checked={useSymbols} /> 符号 {CHARACTER_SETS.symbols}</label>
-      <label><input type="checkbox" bind:checked={avoidAmbiguous} /> 剔除歧义字符</label>
+      <label><input type="checkbox" bind:checked={useLowercase} /> {t("小写 a-z")}</label>
+      <label><input type="checkbox" bind:checked={useUppercase} /> {t("大写 A-Z")}</label>
+      <label><input type="checkbox" bind:checked={useDigits} /> {t("数字 0-9")}</label>
+      <label><input type="checkbox" bind:checked={useSymbols} /> {t("符号")} {CHARACTER_SETS.symbols}</label>
+      <label><input type="checkbox" bind:checked={avoidAmbiguous} /> {t("剔除歧义字符")}</label>
     </div>
   {:else if kind === "passphrase"}
     <div class="field">
-      <label for="wcount">单词数</label>
+      <label for="wcount">{t("单词数")}</label>
       <div class="range-row">
         <input
           id="wcount"
@@ -125,30 +126,30 @@
     </div>
 
     <div class="field">
-      <label for="sep">分隔符</label>
+      <label for="sep">{t("分隔符")}</label>
       <div class="sep-row">
         {#each ["-", "_", ".", " "] as option (option)}
           <button
             class:active={separator === option}
             onclick={() => (separator = option)}
           >
-            {option === " " ? "空格" : option}
+            {option === " " ? t("空格") : option}
           </button>
         {/each}
       </div>
     </div>
 
     <div class="charsets">
-      <label><input type="checkbox" bind:checked={capitalize} /> 每词首字母大写</label>
-      <label><input type="checkbox" bind:checked={includeNumber} /> 追加两位数字</label>
+      <label><input type="checkbox" bind:checked={capitalize} /> {t("每词首字母大写")}</label>
+      <label><input type="checkbox" bind:checked={includeNumber} /> {t("追加两位数字")}</label>
     </div>
   {:else}
     <div class="charsets">
-      <label><input type="checkbox" bind:checked={usernameNumber} /> 追加数字后缀</label>
+      <label><input type="checkbox" bind:checked={usernameNumber} /> {t("追加数字后缀")}</label>
     </div>
   {/if}
 
-  <button class="btn" onclick={generate}>生成</button>
+  <button class="btn" onclick={generate}>{t("生成")}</button>
 
   {#if error !== ""}
     <p class="alert">{error}</p>
@@ -157,7 +158,7 @@
   {#if result !== ""}
     <div class="result">
       <code>{result}</code>
-      <button class="copy" onclick={copy} title="复制" aria-label="复制">
+      <button class="copy" onclick={copy} title={t("复制")} aria-label={t("复制")}>
         {copied ? "✓" : "⧉"}
       </button>
     </div>

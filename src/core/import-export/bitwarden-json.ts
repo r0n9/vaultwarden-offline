@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   EncString,
   KdfType,
@@ -71,20 +72,20 @@ export async function parseBitwardenJson(text: string, password?: string): Promi
   try {
     raw = JSON.parse(text) as RawExport;
   } catch {
-    throw new ImportError("文件不是合法的 JSON");
+    throw new ImportError(t("文件不是合法的 JSON"));
   }
 
   if (raw.encrypted === true && raw.passwordProtected === true) {
     if (password == null || password === "") {
-      throw new ImportError("该文件受口令保护，请提供导出时设置的口令");
+      throw new ImportError(t("该文件受口令保护，请提供导出时设置的口令"));
     }
     return parsePlainExport(await decryptPasswordProtected(raw, password));
   }
 
   if (raw.encrypted === true) {
     throw new ImportError(
-      "这是「账户密钥加密」的导出文件，只有产出它的那个 Bitwarden 账户才能解密。" +
-        "请在网页端重新导出，格式选择「密码保护」或未加密的 JSON。",
+      t("这是「账户密钥加密」的导出文件，只有产出它的那个 Bitwarden 账户才能解密。") +
+        t("请在网页端重新导出，格式选择「密码保护」或未加密的 JSON。"),
     );
   }
 
@@ -97,14 +98,14 @@ async function decryptPasswordProtected(raw: RawExport, password: string): Promi
   const validation = asString(raw.encKeyValidation_DO_NOT_EDIT);
 
   if (salt == null || data == null) {
-    throw new ImportError("密码保护的导出文件缺少 salt 或 data 字段");
+    throw new ImportError(t("密码保护的导出文件缺少 salt 或 data 字段"));
   }
 
   const kdf = kdfFromExport(raw);
   try {
     validateKdfConfig(kdf);
   } catch (e) {
-    throw new ImportError(`导出文件的 KDF 参数不可接受：${(e as Error).message}`);
+    throw new ImportError(t("导出文件的 KDF 参数不可接受：{0}", [(e as Error).message]));
   }
 
   // salt 在文件里是 base64 字符串，但 Bitwarden 是把这个**字符串本身**按 UTF-8
@@ -130,21 +131,21 @@ async function decryptPasswordProtected(raw: RawExport, password: string): Promi
   try {
     return JSON.parse(json) as RawExport;
   } catch {
-    throw new ImportError("解密成功但内容不是合法 JSON，文件可能已损坏");
+    throw new ImportError(t("解密成功但内容不是合法 JSON，文件可能已损坏"));
   }
 }
 
 function kdfFromExport(raw: RawExport): KdfConfig {
   const iterations = asNumber(raw.kdfIterations);
   if (iterations == null) {
-    throw new ImportError("密码保护的导出文件缺少 kdfIterations");
+    throw new ImportError(t("密码保护的导出文件缺少 kdfIterations"));
   }
 
   if (asNumber(raw.kdfType) === KdfType.Argon2id) {
     const memory = asNumber(raw.kdfMemory);
     const parallelism = asNumber(raw.kdfParallelism);
     if (memory == null || parallelism == null) {
-      throw new ImportError("Argon2id 导出文件缺少 kdfMemory 或 kdfParallelism");
+      throw new ImportError(t("Argon2id 导出文件缺少 kdfMemory 或 kdfParallelism"));
     }
     return { type: KdfType.Argon2id, iterations, memory, parallelism };
   }
@@ -172,7 +173,7 @@ function normalizeFolder(raw: unknown): FolderView {
   const source = asRecord(raw);
   return {
     id: asString(source["id"]) ?? crypto.randomUUID(),
-    name: asString(source["name"]) ?? "未命名文件夹",
+    name: asString(source["name"]) ?? t("未命名文件夹"),
     revisionDate: asString(source["revisionDate"]) ?? new Date().toISOString(),
   };
 }
@@ -192,7 +193,7 @@ function normalizeCipher(raw: unknown, knownFolderIds: ReadonlySet<string>): Cip
   const cipher: CipherView = {
     id: asString(source["id"]) ?? crypto.randomUUID(),
     type,
-    name: asString(source["name"]) ?? "未命名条目",
+    name: asString(source["name"]) ?? t("未命名条目"),
     favorite: source["favorite"] === true,
     reprompt: asNumber(source["reprompt"]) === 1 ? CipherRepromptType.Password : CipherRepromptType.None,
     creationDate: asString(source["creationDate"]) ?? now,

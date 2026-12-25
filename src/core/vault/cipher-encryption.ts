@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import {
   EncString,
   SymmetricCryptoKey,
@@ -205,7 +206,7 @@ async function transformStruct(
 
     if (!spec.encrypted.includes(key)) {
       throw new Error(
-        `${label} 含未登记字段 "${key}"：请在 cipher-encryption.ts 的规格表中声明它属于 encrypted 还是 plain`,
+        t("{0} 含未登记字段 \"{1}\"：请在 cipher-encryption.ts 的规格表中声明它属于 encrypted 还是 plain", [label, key]),
       );
     }
 
@@ -236,11 +237,11 @@ async function transformCipher(
   source: Record<string, unknown>,
   transform: Transform,
 ): Promise<Record<string, unknown>> {
-  const result = (await transformStruct(source, SPEC.cipher, transform, "条目")) ?? {};
+  const result = (await transformStruct(source, SPEC.cipher, transform, t("条目"))) ?? {};
 
   const login = source["login"] as Record<string, unknown> | undefined;
   if (login != null) {
-    const transformedLogin = (await transformStruct(login, SPEC.login, transform, "登录信息")) ?? {};
+    const transformedLogin = (await transformStruct(login, SPEC.login, transform, t("登录信息"))) ?? {};
     transformedLogin["uris"] = await transformArray(login["uris"], SPEC.loginUri, transform, "URI");
     transformedLogin["fido2Credentials"] = await transformArray(
       login["fido2Credentials"],
@@ -259,13 +260,13 @@ async function transformCipher(
   }
 
   const simpleStructs = [
-    ["secureNote", SPEC.secureNote, "安全笔记"],
-    ["card", SPEC.card, "银行卡"],
-    ["identity", SPEC.identity, "身份"],
-    ["sshKey", SPEC.sshKey, "SSH 密钥"],
-    ["bankAccount", SPEC.bankAccount, "银行账户"],
-    ["driversLicense", SPEC.driversLicense, "驾照"],
-    ["passport", SPEC.passport, "护照"],
+    ["secureNote", SPEC.secureNote, t("安全笔记")],
+    ["card", SPEC.card, t("银行卡")],
+    ["identity", SPEC.identity, t("身份")],
+    ["sshKey", SPEC.sshKey, t("SSH 密钥")],
+    ["bankAccount", SPEC.bankAccount, t("银行账户")],
+    ["driversLicense", SPEC.driversLicense, t("驾照")],
+    ["passport", SPEC.passport, t("护照")],
   ] as const;
 
   for (const [key, spec, label] of simpleStructs) {
@@ -275,7 +276,7 @@ async function transformCipher(
     }
   }
 
-  const fields = await transformArray(source["fields"], SPEC.field, transform, "自定义字段");
+  const fields = await transformArray(source["fields"], SPEC.field, transform, t("自定义字段"));
   if (fields != null) {
     result["fields"] = fields;
   }
@@ -284,7 +285,7 @@ async function transformCipher(
     source["passwordHistory"],
     SPEC.passwordHistory,
     transform,
-    "密码历史",
+    t("密码历史"),
   );
   if (history != null) {
     result["passwordHistory"] = history;
@@ -294,7 +295,7 @@ async function transformCipher(
     source["attachments"],
     SPEC.attachment,
     transform,
-    "附件",
+    t("附件"),
   );
   if (attachments != null) {
     result["attachments"] = attachments;
@@ -353,7 +354,7 @@ export async function encryptFolder(
     view as unknown as Record<string, unknown>,
     SPEC.folder,
     encryptor(userKey),
-    "文件夹",
+    t("文件夹"),
   );
   return result as unknown as Folder;
 }
@@ -366,7 +367,7 @@ export async function decryptFolder(
     folder as unknown as Record<string, unknown>,
     SPEC.folder,
     decryptor(userKey),
-    "文件夹",
+    t("文件夹"),
   );
   return result as unknown as FolderView;
 }

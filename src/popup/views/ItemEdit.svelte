@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { CipherRepromptType, CipherType, FieldType } from "@/core/vault/enums";
   import type { CipherView, FolderView } from "@/core/vault/models";
   import { CIPHER_TYPE_LABELS } from "@/core/vault/vault-search";
@@ -119,18 +120,18 @@
 {/snippet}
 
 <form class="edit" onsubmit={submit}>
-  <button class="back" type="button" onclick={onCancel}>‹ 取消</button>
+  <button class="back" type="button" onclick={onCancel}>{t("‹ 取消")}</button>
 
-  <h1>{isNew ? `新建${CIPHER_TYPE_LABELS[draft.type]}` : "编辑条目"}</h1>
+  <h1>{isNew ? t("新建{0}", [t(CIPHER_TYPE_LABELS[draft.type])]) : t("编辑条目")}</h1>
 
   <div class="field">
-    <label for="name">名称</label>
+    <label for="name">{t("名称")}</label>
     <input id="name" type="text" bind:value={draft.name} required />
   </div>
 
   {#if draft.type === CipherType.Login}
     <div class="field">
-      <label for="username">用户名</label>
+      <label for="username">{t("用户名")}</label>
       <div class="with-action">
         <input
           id="username"
@@ -144,7 +145,7 @@
         <button
           type="button"
           class="gen"
-          title="生成用户名"
+          title={t("生成用户名")}
           onclick={() => {
             draft.login = { ...(draft.login ?? {}), username: generateUsername() };
           }}
@@ -155,7 +156,7 @@
     </div>
 
     <div class="field">
-      <label for="password">密码</label>
+      <label for="password">{t("密码")}</label>
       <div class="with-action">
         <input
           id="password"
@@ -170,21 +171,21 @@
           type="button"
           class="gen"
           onclick={() => (showPassword = !showPassword)}
-          title={showPassword ? "隐藏" : "显示"}
-          aria-label={showPassword ? "隐藏" : "显示"}
+          title={showPassword ? t("隐藏") : t("显示")}
+          aria-label={showPassword ? t("隐藏") : t("显示")}
         >
           {showPassword ? "🙈" : "👁"}
         </button>
         {#if showPasswordMenu}
           <div class="gen-menu">
-            <button type="button" onclick={generateStrong}>强密码（20 位）</button>
-            <button type="button" onclick={generatePhrase}>密码短语（4 词）</button>
+            <button type="button" onclick={generateStrong}>{t("强密码（20 位）")}</button>
+            <button type="button" onclick={generatePhrase}>{t("密码短语（4 词）")}</button>
           </div>
         {:else}
           <button
             type="button"
             class="gen"
-            title="生成密码"
+            title={t("生成密码")}
             onclick={() => (showPasswordMenu = !showPasswordMenu)}
           >
             {@render generatorIcon()}
@@ -194,7 +195,7 @@
     </div>
 
     <div class="field">
-      <label for="totp">验证器密钥（TOTP）</label>
+      <label for="totp">{t("验证器密钥（TOTP）")}</label>
       <div class="with-action">
         <input
           id="totp"
@@ -209,8 +210,8 @@
           type="button"
           class="gen"
           onclick={() => (showTotp = !showTotp)}
-          title={showTotp ? "隐藏" : "显示"}
-          aria-label={showTotp ? "隐藏" : "显示"}
+          title={showTotp ? t("隐藏") : t("显示")}
+          aria-label={showTotp ? t("隐藏") : t("显示")}
         >
           {showTotp ? "🙈" : "👁"}
         </button>
@@ -218,19 +219,19 @@
     </div>
 
     <div class="field">
-      <label for="uri0">网址</label>
+      <label for="uri0">{t("网址")}</label>
       {#each uris as _uri, index (index)}
         <div class="uri-row">
           <input id={index === 0 ? "uri0" : undefined} type="text" bind:value={uris[index]} />
-          <button type="button" onclick={() => uris.splice(index, 1)} aria-label="删除网址">×</button>
+          <button type="button" onclick={() => uris.splice(index, 1)} aria-label={t("删除网址")}>×</button>
         </div>
       {/each}
-      <button class="add" type="button" onclick={() => uris.push("")}>＋ 添加网址</button>
+      <button class="add" type="button" onclick={() => uris.push("")}>{t("＋ 添加网址")}</button>
     </div>
   {:else}
     {#each fields as spec (spec.key)}
       <div class="field">
-        <label for={spec.key}>{spec.label}</label>
+        <label for={spec.key}>{t(spec.label)}</label>
         {#if spec.multiline === true}
           <textarea id={spec.key} rows="3" value={readPayload(draft, spec.key)} oninput={(e) => setPayload(spec.key, e)}
           ></textarea>
@@ -248,14 +249,14 @@
   {/if}
 
   <div class="field">
-    <label for="notes">备注</label>
+    <label for="notes">{t("备注")}</label>
     <textarea id="notes" rows="3" bind:value={draft.notes}></textarea>
   </div>
 
   <div class="field">
-    <label for="folder">文件夹</label>
+    <label for="folder">{t("文件夹")}</label>
     <select id="folder" bind:value={draft.folderId}>
-      <option value={undefined}>无文件夹</option>
+      <option value={undefined}>{t("无文件夹")}</option>
       {#each folders as folder (folder.id)}
         <option value={folder.id}>{folder.name}</option>
       {/each}
@@ -263,17 +264,17 @@
   </div>
 
   <div class="field">
-    <span class="group-label">自定义字段</span>
+    <span class="group-label">{t("自定义字段")}</span>
     {#each customFields as field, index (index)}
       <div class="custom-row">
-        <input type="text" placeholder="名称" bind:value={field.name} />
-        <input type="text" placeholder="值" bind:value={field.value} />
+        <input type="text" placeholder={t("名称")} bind:value={field.name} />
+        <input type="text" placeholder={t("值")} bind:value={field.value} />
         <select bind:value={field.type}>
-          <option value={FieldType.Text}>文本</option>
-          <option value={FieldType.Hidden}>隐藏</option>
-          <option value={FieldType.Boolean}>布尔</option>
+          <option value={FieldType.Text}>{t("文本")}</option>
+          <option value={FieldType.Hidden}>{t("隐藏")}</option>
+          <option value={FieldType.Boolean}>{t("布尔")}</option>
         </select>
-        <button type="button" onclick={() => customFields.splice(index, 1)} aria-label="删除字段">×</button>
+        <button type="button" onclick={() => customFields.splice(index, 1)} aria-label={t("删除字段")}>×</button>
       </div>
     {/each}
     <button
@@ -281,7 +282,7 @@
       type="button"
       onclick={() => customFields.push({ name: "", value: "", type: FieldType.Text })}
     >
-      ＋ 添加字段
+      {t("＋ 添加字段")}
     </button>
   </div>
 
@@ -296,13 +297,13 @@
       }}
     />
     <span>
-      查看前重新验证主密码
-      <span class="hint">适合银行、身份证件这类特别敏感的条目</span>
+      {t("查看前重新验证主密码")}
+      <span class="hint">{t("适合银行、身份证件这类特别敏感的条目")}</span>
     </span>
   </label>
 
   <button class="btn" type="submit" disabled={draft.name.trim() === "" || saving}>
-    {saving ? "保存中…" : "保存"}
+    {saving ? t("保存中…") : t("保存")}
   </button>
 </form>
 

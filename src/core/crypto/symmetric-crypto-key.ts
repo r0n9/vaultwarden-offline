@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { fromBase64, toBase64 } from "./encoding";
 import { EncryptionType } from "./encryption-type";
 import { importAesCbcKey, importHmacKey } from "./primitives";
@@ -43,7 +44,7 @@ export class SymmetricCryptoKey {
       this.encryptionKey = key.slice(0, 32);
       this.authenticationKey = key.slice(32);
     } else {
-      throw new Error(`不支持的密钥长度 ${key.length}，只接受 32 或 64 字节`);
+      throw new Error(t("不支持的密钥长度 {0}，只接受 32 或 64 字节", [key.length]));
     }
   }
 
@@ -58,7 +59,7 @@ export class SymmetricCryptoKey {
 
   async hmacKey(): Promise<CryptoKey> {
     if (this.authenticationKey == null) {
-      throw new Error("该密钥不含认证密钥");
+      throw new Error(t("该密钥不含认证密钥"));
     }
     return await (this.cachedHmacKey ??= importHmacKey(this.authenticationKey));
   }

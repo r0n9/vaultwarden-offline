@@ -45,6 +45,7 @@ describe("normalizeSettings", () => {
       vaultTimeoutAction: "clear",
       theme: "system",
       faviconMode: "sameOrigin",
+      language: "system",
     });
   });
 
@@ -70,6 +71,14 @@ describe("normalizeSettings", () => {
     expect(normalizeSettings({ theme: "light" }).theme).toBe("light");
     expect(normalizeSettings({ theme: "dark" }).theme).toBe("dark");
     expect(normalizeSettings({ theme: "blue" }).theme).toBe("system");
+  });
+
+  it("语言默认跟随浏览器，保留中英文选择并剔除非法值", () => {
+    expect(normalizeSettings(undefined).language).toBe("system");
+    expect(normalizeSettings({ language: "zh" }).language).toBe("zh");
+    expect(normalizeSettings({ language: "en" }).language).toBe("en");
+    expect(normalizeSettings({ language: "system" }).language).toBe("system");
+    expect(normalizeSettings({ language: "fr" }).language).toBe("system");
   });
 
   it("剔除非法动作", () => {

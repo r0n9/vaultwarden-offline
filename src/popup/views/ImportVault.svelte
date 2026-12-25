@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, currentLocale } from "@/popup/lib/i18n.svelte";
   import { defaultKdfConfig } from "@/core/crypto";
   import {
     ImportPasswordError,
@@ -69,7 +70,7 @@
       parsed = null;
       error =
         e instanceof ImportPasswordError
-          ? "文件口令不正确，请重新输入"
+          ? t("文件口令不正确，请重新输入")
           : e instanceof Error
             ? e.message
             : String(e);
@@ -78,7 +79,7 @@
     }
   }
 
-  const masterPasswordError = $derived(validateMasterPassword(masterPassword));
+  const masterPasswordError = $derived.by(() => { currentLocale(); return validateMasterPassword(masterPassword); });
   const canImport = $derived(
     parsed != null &&
       !busy &&
@@ -114,71 +115,70 @@
 </script>
 
 <section>
-  <h1>导入数据</h1>
+  <h1>{t("导入数据")}</h1>
   <p class="hint">
-    支持 Bitwarden / Vaultwarden 的 JSON（明文或密码保护）与 CSV 导出文件。
+    {t("支持 Bitwarden / Vaultwarden 的 JSON（明文或密码保护）与 CSV 导出文件。")}
   </p>
 
   <div class="field">
-    <label for="file">导出文件</label>
+    <label for="file">{t("导出文件")}</label>
     <input id="file" type="file" accept=".json,.csv,application/json,text/csv" onchange={onFileSelected} />
     {#if fileName !== ""}
-      <p class="hint">已选择：{fileName}</p>
+      <p class="hint">{t("已选择：")}{fileName}</p>
     {/if}
   </div>
 
   {#if probe?.requiresPassword === true && parsed == null}
     <div class="field">
-      <label for="filepw">文件口令</label>
+      <label for="filepw">{t("文件口令")}</label>
       <input id="filepw" type="password" bind:value={filePassword} autocomplete="off" />
-      <p class="hint">导出该文件时设置的口令，不是你的 Bitwarden 主密码。</p>
+      <p class="hint">{t("导出该文件时设置的口令，不是你的 Bitwarden 主密码。")}</p>
     </div>
     <button class="btn" onclick={doParse} disabled={busy || filePassword.length === 0}>
-      {busy ? "正在解密…" : "解密文件"}
+      {busy ? t("正在解密…") : t("解密文件")}
     </button>
   {/if}
 
   {#if parsed != null}
     <div class="preview">
-      <strong>{parsed.ciphers.length}</strong> 个条目 ·
-      <strong>{parsed.folders.length}</strong> 个文件夹
+      {t("{0} 个条目 · {1} 个文件夹", [parsed.ciphers.length, parsed.folders.length])}
       {#if parsed.degradedCollections > 0}
         <p class="hint">
-          其中 {parsed.degradedCollections} 个组织集合已降级为文件夹，条目归属关系保留。
+          {t("其中 {0} 个组织集合已降级为文件夹，条目归属关系保留。", [parsed.degradedCollections])}
         </p>
       {/if}
     </div>
 
     {#if bootstrap}
       <div class="field">
-        <label for="mpw">设置本地主密码 <span class="required" title="必填">*</span></label>
+        <label for="mpw">{t("设置本地主密码")} <span class="required" title={t("必填")}>*</span></label>
         <input id="mpw" type="password" bind:value={masterPassword} autocomplete="new-password" />
         {#if masterPassword.length > 0 && masterPasswordError != null}
           <p class="hint invalid">{masterPasswordError}</p>
         {:else}
-          <p class="hint">至少 8 位且含字母和数字。它只用于加密本地数据，与导出文件的口令无关，且无法找回。</p>
+          <p class="hint">{t("至少 8 位且含字母和数字。它只用于加密本地数据，与导出文件的口令无关，且无法找回。")}</p>
         {/if}
       </div>
       <div class="field">
-        <label for="mpw2">确认主密码 <span class="required" title="必填">*</span></label>
+        <label for="mpw2">{t("确认主密码")} <span class="required" title={t("必填")}>*</span></label>
         <input id="mpw2" type="password" bind:value={masterConfirm} autocomplete="new-password" />
         {#if masterConfirm !== "" && masterPassword !== masterConfirm}
-          <p class="hint danger">两次输入不一致</p>
+          <p class="hint danger">{t("两次输入不一致")}</p>
         {/if}
       </div>
     {:else}
       <div class="field">
-        <label for="strategy">与现有数据的合并方式</label>
+        <label for="strategy">{t("与现有数据的合并方式")}</label>
         <select id="strategy" bind:value={strategy}>
-          <option value={MergeStrategy.SkipDuplicates}>跳过重复（内容完全相同才算重复）</option>
-          <option value={MergeStrategy.Overwrite}>覆盖同 id 条目</option>
-          <option value={MergeStrategy.AppendAll}>全部作为新条目加入</option>
+          <option value={MergeStrategy.SkipDuplicates}>{t("跳过重复（内容完全相同才算重复）")}</option>
+          <option value={MergeStrategy.Overwrite}>{t("覆盖同 id 条目")}</option>
+          <option value={MergeStrategy.AppendAll}>{t("全部作为新条目加入")}</option>
         </select>
       </div>
     {/if}
 
     <button class="btn" onclick={doImport} disabled={!canImport}>
-      {busy ? "正在导入…" : bootstrap ? "创建密码库并导入" : "导入"}
+      {busy ? t("正在导入…") : bootstrap ? t("创建密码库并导入") : t("导入")}
     </button>
   {/if}
 
@@ -188,14 +188,14 @@
 
   {#if result != null}
     <div class="result">
-      <p><strong>导入完成</strong></p>
+      <p><strong>{t("导入完成")}</strong></p>
       <ul>
-        <li>新增 {result.added} 条</li>
-        {#if result.updated > 0}<li>更新 {result.updated} 条</li>{/if}
-        {#if result.skipped > 0}<li>跳过重复 {result.skipped} 条</li>{/if}
-        {#if result.foldersAdded > 0}<li>新增文件夹 {result.foldersAdded} 个</li>{/if}
+        <li>{t("新增 {0} 条", [result.added])}</li>
+        {#if result.updated > 0}<li>{t("更新 {0} 条", [result.updated])}</li>{/if}
+        {#if result.skipped > 0}<li>{t("跳过重复 {0} 条", [result.skipped])}</li>{/if}
+        {#if result.foldersAdded > 0}<li>{t("新增文件夹 {0} 个", [result.foldersAdded])}</li>{/if}
       </ul>
-      <p class="hint">可以关闭此标签页了。</p>
+      <p class="hint">{t("可以关闭此标签页了。")}</p>
     </div>
   {/if}
 </section>

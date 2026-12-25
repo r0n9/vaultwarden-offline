@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { concatBytes, fromUtf8Bytes, timingSafeEqual, toUtf8Bytes } from "./encoding";
 import { EncString } from "./enc-string";
 import { EncryptionType, encryptionTypeName } from "./encryption-type";
@@ -20,14 +21,14 @@ import type { SymmetricCryptoKey } from "./symmetric-crypto-key";
 
 export class MacVerificationError extends Error {
   constructor() {
-    super("密文完整性校验失败：MAC 不匹配（数据被篡改，或使用了错误的密钥）");
+    super(t("密文完整性校验失败：MAC 不匹配（数据被篡改，或使用了错误的密钥）"));
     this.name = "MacVerificationError";
   }
 }
 
 export class UnsupportedEncryptionTypeError extends Error {
   constructor(type: number) {
-    super(`不支持的密文类型: ${encryptionTypeName(type)}`);
+    super(t("不支持的密文类型: {0}", [encryptionTypeName(type)]));
     this.name = "UnsupportedEncryptionTypeError";
   }
 }
@@ -38,7 +39,7 @@ export async function encryptBytes(
 ): Promise<EncString> {
   if (!key.supportsAuthentication) {
     // 不产出无 MAC 的密文。32 字节密钥必须先经 stretchKey 拉伸。
-    throw new Error("加密需要带认证密钥的 64 字节密钥，请先调用 stretchKey");
+    throw new Error(t("加密需要带认证密钥的 64 字节密钥，请先调用 stretchKey"));
   }
 
   const iv = randomIv();
@@ -73,7 +74,7 @@ export async function decryptToBytes(
   switch (encString.encryptionType) {
     case EncryptionType.AesCbc256_HmacSha256_B64: {
       if (!key.supportsAuthentication) {
-        throw new Error("解密 type 2 密文需要带认证密钥的 64 字节密钥");
+        throw new Error(t("解密 type 2 密文需要带认证密钥的 64 字节密钥"));
       }
       const mac = encString.macBytes;
       if (mac == null) {
@@ -94,7 +95,7 @@ export async function decryptToBytes(
     case EncryptionType.AesCbc256_B64: {
       if (options.allowUnauthenticated !== true) {
         throw new Error(
-          "拒绝解密无 MAC 的 type 0 密文（无完整性保护）。确需导入历史数据请显式传入 allowUnauthenticated",
+          t("拒绝解密无 MAC 的 type 0 密文（无完整性保护）。确需导入历史数据请显式传入 allowUnauthenticated"),
         );
       }
       return await aesCbcDecrypt(encString.dataBytes, encString.ivBytes, key.encryptionKey);

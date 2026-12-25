@@ -1,0 +1,17 @@
+{
+  "保存中…": "Saving…",
+  "保存失败，请稍后重试": "Could not save. Please try again later",
+  "保存密码": "Save password",
+  "可在插件的密码库中查看": "View it in the extension's vault",
+  "密码库已锁定": "Your vault is locked",
+  "将密码保存到 {0}？": "Save the password for {0}?",
+  "已保存 ✓": "Saved ✓",
+  "忽略": "Dismiss",
+  "更新 {0} 的密码？": "Update the password for {0}?",
+  "更新密码": "Update password",
+  "点击解锁": "Click to unlock",
+  "用户名：{0}": "Username: {0}",
+  "由扩展自动填充": "Autofilled by the extension",
+  "自动填充": "Autofill",
+  "账号：{0}": "Account: {0}"
+}

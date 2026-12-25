@@ -1,3 +1,4 @@
+import { t, startLanguageSync } from "./i18n";
 /**
  * 保存/更新凭据提示条。
  *
@@ -31,7 +32,8 @@
   const DECLINED_PREFIX = "vwo:declined:";
 
   /** 提示条实例，同时只存在一个。 */
-  let activeBar: { element: HTMLElement; dismiss: () => void } | null = null;
+  let activeBar: { element: HTMLElement; dismiss: () => void; refresh: () => void } | null = null;
+  const languageReady = startLanguageSync(() => activeBar?.refresh());
 
   function saveUrl(): string {
     return window.location.origin + window.location.pathname;
@@ -110,7 +112,7 @@
   }
 
   /** 背景页判定完成推送：显示提示条（密码此刻才回到 content，用完即弃）。 */
-  function handleDecided(
+  async function handleDecided(
     message: {
       command: string;
       payload?: {
@@ -122,11 +124,12 @@
       };
     },
     sender: chrome.runtime.MessageSender,
-  ): void {
+  ): Promise<void> {
     // 只信背景页的推送，防页面脚本伪造消息刷提示条。
     if (message?.command !== "save:decided" || sender.id !== chrome.runtime.id) {
       return;
     }
+    await languageReady;
     const payload = message.payload;
     if (payload == null || activeBar != null) {
       return;
@@ -234,7 +237,10 @@
   );
 
   // 背景页判定完成后推送提示条（导航后的新页面也能收到）。
-  chrome.runtime.onMessage.addListener(handleDecided);
+  chrome.runtime.onMessage.addListener((message, sender) => {
+    void handleDecided(message, sender);
+    return false;
+  });
 
   // --- 提示条 UI ------------------------------------------------------------
 
@@ -273,23 +279,17 @@
     const title = document.createElement("div");
     title.style.fontWeight = "600";
     title.style.marginBottom = "2px";
-    title.textContent =
-      options.mode === "update"
-        ? `更新 ${options.siteName} 的密码？`
-        : `将密码保存到 ${options.siteName}？`;
 
     const sub = document.createElement("div");
     sub.style.color = "#94a3b8";
     sub.style.fontSize = "12px";
     sub.style.marginBottom = "10px";
-    sub.textContent = options.mode === "update" ? `账号：${options.username}` : `用户名：${options.username}`;
 
     const actions = document.createElement("div");
     actions.style.display = "flex";
     actions.style.gap = "8px";
 
     const saveButton = document.createElement("button");
-    saveButton.textContent = options.mode === "update" ? "更新密码" : "保存密码";
     saveButton.style.flex = "1";
     saveButton.style.padding = "7px 0";
     saveButton.style.border = "none";
@@ -302,7 +302,6 @@
     saveButton.style.fontFamily = "inherit";
 
     const declineButton = document.createElement("button");
-    declineButton.textContent = "忽略";
     declineButton.style.padding = "7px 14px";
     declineButton.style.border = "1px solid #334155";
     declineButton.style.borderRadius = "6px";
@@ -318,23 +317,38 @@
     bar.appendChild(sub);
     bar.appendChild(actions);
 
-    const dismiss = () => bar.remove();
+    let status: "ready" | "saving" | "saved" | "failed" = "ready";
+    const refresh = () => {
+      title.textContent = status === "saved" ? t("已保存 ✓") :
+        options.mode === "update" ? t("更新 {0} 的密码？", [options.siteName]) : t("将密码保存到 {0}？", [options.siteName]);
+      sub.textContent = status === "saved" ? t("可在插件的密码库中查看") :
+        status === "failed" ? t("保存失败，请稍后重试") :
+        options.mode === "update" ? t("账号：{0}", [options.username]) : t("用户名：{0}", [options.username]);
+      saveButton.textContent = status === "saving" ? t("保存中…") :
+        options.mode === "update" ? t("更新密码") : t("保存密码");
+      declineButton.textContent = t("忽略");
+    };
+    refresh();
+    const dismiss = () => {
+      bar.remove();
+      if (activeBar?.element === bar) activeBar = null;
+    };
 
     saveButton.addEventListener("click", async () => {
       saveButton.disabled = true;
-      saveButton.textContent = "保存中…";
+      status = "saving";
+      refresh();
       const ok = await options.onSave(options.mode);
       if (ok) {
-        title.textContent = "已保存 ✓";
-        sub.textContent = "可在插件的密码库中查看";
+        status = "saved";
         actions.remove();
         setTimeout(dismiss, 1400);
       } else {
         saveButton.disabled = false;
-        saveButton.textContent = options.mode === "update" ? "更新密码" : "保存密码";
-        sub.textContent = "保存失败，请稍后重试";
+        status = "failed";
         sub.style.color = "#f87171";
       }
+      refresh();
     });
 
     declineButton.addEventListener("click", () => {
@@ -343,11 +357,6 @@
     });
 
     document.documentElement.appendChild(bar);
-    activeBar = { element: bar, dismiss };
-    bar.addEventListener("remove", () => {
-      if (activeBar?.element === bar) {
-        activeBar = null;
-      }
-    });
+    activeBar = { element: bar, dismiss, refresh };
   }
 })();

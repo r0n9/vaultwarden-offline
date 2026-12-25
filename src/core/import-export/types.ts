@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import type { CipherView, FolderView } from "@/core/vault/models";
 
 /** 从导入文件解析出的保险库内容（已是明文视图）。 */
@@ -61,7 +62,7 @@ export class ImportError extends Error {
 /** 文件口令错误，与"文件格式不对"区分开，UI 才能给出正确提示。 */
 export class ImportPasswordError extends ImportError {
   constructor() {
-    super("文件口令不正确");
+    super(t("文件口令不正确"));
     this.name = "ImportPasswordError";
   }
 }

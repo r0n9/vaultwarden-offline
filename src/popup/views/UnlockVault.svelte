@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { sendMessage } from "@/platform/messaging";
   import { ErrorCode } from "@/platform/messaging/types";
 
@@ -44,7 +45,7 @@
           : await sendMessage("vault:unlock", { masterPassword: value });
 
       if (result == null) {
-        error = "背景服务未响应，请重试";
+        error = t("背景服务未响应，请重试");
       } else if (result.ok) {
         pin = "";
         password = "";
@@ -77,7 +78,7 @@
 <form onsubmit={submit}>
   <div class="lead">
     <span class="glyph">🔒</span>
-    <h1>密码库已锁定</h1>
+    <h1>{t("密码库已锁定")}</h1>
   </div>
 
   {#if hasPinConfigured}
@@ -100,7 +101,7 @@
           error = "";
         }}
       >
-        主密码
+        {t("主密码")}
       </button>
     </div>
   {/if}
@@ -117,7 +118,7 @@
         autofocus
       />
     {:else}
-      <label for="master">主密码</label>
+      <label for="master">{t("主密码")}</label>
       <input
         id="master"
         type="password"
@@ -131,7 +132,7 @@
   {#if error !== ""}
     <p class="alert">
       {error}
-      {#if retryAfterSeconds > 0}（还需等待 {retryAfterSeconds} 秒）{/if}
+      {#if retryAfterSeconds > 0}{t("（还需等待 {0} 秒）", [retryAfterSeconds])}{/if}
     </p>
   {/if}
 
@@ -140,11 +141,11 @@
     type="submit"
     disabled={busy || (mode === "pin" ? pin.length === 0 : password.length === 0) || retryAfterSeconds > 0}
   >
-    {busy ? "正在解锁…" : "解锁"}
+    {busy ? t("正在解锁…") : t("解锁")}
   </button>
 
   <p class="hint">
-    {mode === "pin" ? "PIN 是主密码的快捷解锁方式，数据加密强度不变。" : "解锁需要完整跑一遍密钥派生，视 KDF 参数可能需要一两秒。"}
+    {mode === "pin" ? t("PIN 是主密码的快捷解锁方式，数据加密强度不变。") : t("解锁需要完整跑一遍密钥派生，视 KDF 参数可能需要一两秒。")}
   </p>
 </form>
 

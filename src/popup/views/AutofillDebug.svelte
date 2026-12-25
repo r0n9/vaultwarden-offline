@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import type { AutofillField } from "@/core/autofill/models";
   import { sendMessage } from "@/platform/messaging";
   import type { AutofillCollectionResult } from "@/platform/messaging/types";
@@ -52,22 +53,20 @@
 
 <div class="subpage">
   <div class="subpage-head">
-    <button class="back" onclick={onBack} aria-label="返回">‹</button>
-    <h1>页面字段采集</h1>
+    <button class="back" onclick={onBack} aria-label={t("返回")}>‹</button>
+    <h1>{t("页面字段采集")}</h1>
   </div>
-  <p class="hint">识别当前页面的表单与字段结构，用于调试自动填充匹配。</p>
+  <p class="hint">{t("识别当前页面的表单与字段结构，用于调试自动填充匹配。")}</p>
 
   {#if busy}
-    <p class="hint">正在采集…</p>
+    <p class="hint">{t("正在采集…")}</p>
   {:else if result == null}
-    <p class="hint">尚无结果</p>
+    <p class="hint">{t("尚无结果")}</p>
   {:else if !result.ok}
     <p class="alert">{result.message}</p>
   {:else}
     <div class="summary">
-      <strong>{totalFields}</strong> 个字段 ·
-      <strong>{totalForms}</strong> 个表单 ·
-      <strong>{frames.length}</strong> 个框架 ·
+      {t("{0} 个字段 · {1} 个表单 · {2} 个框架", [totalFields, totalForms, frames.length])} ·
       {elapsedMs.toFixed(0)}ms
     </div>
 
@@ -75,12 +74,12 @@
       {@const details = frame.details!}
       <section class="frame">
         <h2>
-          {frame.frameId === 0 ? "主框架" : `iframe #${frame.frameId}`}
-          <span class="hint">{details.fields.length} 字段</span>
+          {frame.frameId === 0 ? t("主框架") : `iframe #${frame.frameId}`}
+          <span class="hint">{t("{0} 个字段", [details.fields.length])}</span>
         </h2>
 
         {#if details.fields.length === 0}
-          <p class="hint">没有可填充字段</p>
+          <p class="hint">{t("没有可填充字段")}</p>
         {:else}
           <ul>
             {#each showAll ? details.fields : details.fields.filter((f) => f.viewable) as field (field.opid)}
@@ -89,9 +88,9 @@
                 <span class="ident" title={identity(field)}>{identity(field)}</span>
                 <span class="label" title={bestLabel(field)}>{bestLabel(field) || "—"}</span>
                 <span class="flags">
-                  {#if !field.viewable}<span class="flag hidden-flag" title="不可见">隐</span>{/if}
+                  {#if !field.viewable}<span class="flag hidden-flag" title={t("不可见")}>{t("隐")}</span>{/if}
                   {#if field.autoCompleteType}<span class="flag" title="autocomplete={field.autoCompleteType}">AC</span>{/if}
-                  {#if field.form}<span class="flag" title="属于 {field.form}">F</span>{/if}
+                  {#if field.form}<span class="flag" title={t("属于 {0}", [field.form])}>F</span>{/if}
                 </span>
               </li>
             {/each}
@@ -102,12 +101,12 @@
 
     <label class="checkbox">
       <input type="checkbox" bind:checked={showAll} />
-      <span>显示不可见字段</span>
+      <span>{t("显示不可见字段")}</span>
     </label>
   {/if}
 
   <button class="btn btn-secondary" onclick={collect} disabled={busy}>
-    {busy ? "采集中…" : "重新采集"}
+    {busy ? t("采集中…") : t("重新采集")}
   </button>
 </div>
 

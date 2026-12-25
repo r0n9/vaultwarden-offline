@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import type { VaultStorage } from "@/core/state/storage.port";
 import { VaultStatus } from "@/core/state/vault-status";
 import { decryptCipher } from "@/core/vault/cipher-encryption";
@@ -5,8 +6,9 @@ import { cipherMatchesUrl } from "@/core/vault/uri-matching";
 import type { CipherView } from "@/core/vault/models";
 import { sortCiphersForUrl } from "@/core/vault/vault-search";
 import { getStatus, readVaultData, requireUserKey } from "@/core/vault/vault.service";
-import { api, t } from "@/platform/browser-api";
+import { api } from "@/platform/browser-api";
 import { logger } from "@/platform/logger";
+import { loadLanguage } from "@/platform/i18n";
 
 import { fillTab } from "./autofill-fill";
 import { promptUnlockForFill } from "./unlock-prompt";
@@ -41,6 +43,7 @@ export function refreshContextMenu(storage: VaultStorage): Promise<void> {
 
 async function doRefresh(storage: VaultStorage): Promise<void> {
     try {
+      await loadLanguage(storage.local);
       const status = await getStatus(storage);
 
       await api().contextMenus.removeAll();
@@ -52,7 +55,7 @@ async function doRefresh(storage: VaultStorage): Promise<void> {
         await api().contextMenus.create({
           id: MENU_OPEN_VAULT_ID,
           parentId: MENU_ROOT_ID,
-          title: status === VaultStatus.Uninitialized ? "尚未创建密码库，点击打开" : "密码库已锁定，点击解锁",
+          title: status === VaultStatus.Uninitialized ? t("尚未创建密码库，点击打开") : t("密码库已锁定，点击解锁"),
         });
         return;
       }
@@ -66,8 +69,8 @@ async function doRefresh(storage: VaultStorage): Promise<void> {
           parentId: MENU_ROOT_ID,
           title:
             tab?.url != null && /^https?:/i.test(tab.url)
-              ? "当前页面没有匹配的登录项，点击打开密码库"
-              : "打开密码库",
+              ? t("当前页面没有匹配的登录项，点击打开密码库")
+              : t("打开密码库"),
         });
         return;
       }
@@ -90,7 +93,7 @@ async function doRefresh(storage: VaultStorage): Promise<void> {
       await api().contextMenus.create({
         id: MENU_OPEN_VAULT_ID,
         parentId: MENU_ROOT_ID,
-        title: "打开密码库",
+        title: t("打开密码库"),
       });
     } catch (e) {
       logger.warn("重建右键菜单失败:", e);

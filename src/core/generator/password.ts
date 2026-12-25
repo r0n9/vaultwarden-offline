@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { randomInt } from "@/core/crypto";
 
 /**
@@ -69,7 +70,7 @@ export function generatePassword(options: PasswordOptions): string {
 
   const pool = charsetFor(options);
   if (pool === "") {
-    throw new Error("至少需要启用一种字符集");
+    throw new Error(t("至少需要启用一种字符集"));
   }
 
   const filteredPool = options.avoidAmbiguous
@@ -126,7 +127,7 @@ function pushMinimum(
 
 function validateOptions(options: PasswordOptions): void {
   if (!Number.isInteger(options.length) || options.length < 4 || options.length > 128) {
-    throw new Error(`密码长度必须在 4 与 128 之间，收到 ${options.length}`);
+    throw new Error(t("密码长度必须在 4 与 128 之间，收到 {0}", [options.length]));
   }
 
   const minimums =
@@ -135,6 +136,6 @@ function validateOptions(options: PasswordOptions): void {
     (options.minDigits ?? 0) +
     (options.minSymbols ?? 0);
   if (minimums > options.length) {
-    throw new Error("各类字符的最少数量总和超过密码长度");
+    throw new Error(t("各类字符的最少数量总和超过密码长度"));
   }
 }

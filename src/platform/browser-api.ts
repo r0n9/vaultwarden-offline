@@ -10,6 +10,8 @@
  *      `getActiveTab()`，不要自己拼 query 条件。
  */
 
+import { t } from "@/core/i18n";
+
 /** Firefox / Safari 暴露的是 `browser` 命名空间，Chromium 系是 `chrome`。 */
 declare const browser: typeof chrome | undefined;
 
@@ -222,9 +224,7 @@ export const tabs = {
 // 本地化
 // ---------------------------------------------------------------------------
 
-export function t(key: string, substitutions?: string | string[]): string {
-  return api().i18n.getMessage(key, substitutions) || key;
-}
+export { t };
 
 export const BrowserApi = {
   api,

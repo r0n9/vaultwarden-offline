@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "@/popup/lib/i18n.svelte";
   import { parseOtpauthUri } from "@/core/totp/otpauth";
   import { generateSteamCode, generateTotp, secondsRemaining } from "@/core/totp/totp";
 
@@ -58,14 +59,14 @@
 
 <div class="totp">
   <div class="code-row">
-    <span class="code" class:error={error !== ""}>{error !== "" ? "无效的验证器密钥" : code || "…"}</span>
+    <span class="code" class:error={error !== ""}>{error !== "" ? t("无效的验证器密钥") : code || "…"}</span>
     {#if code !== ""}
       <button
         type="button"
         class="copy"
         onclick={copy}
-        title="复制验证码"
-        aria-label="复制验证码"
+        title={t("复制验证码")}
+        aria-label={t("复制验证码")}
       >
         {copied ? "✓" : "⧉"}
       </button>

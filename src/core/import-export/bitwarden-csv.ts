@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { CipherRepromptType, CipherType, FieldType } from "@/core/vault/enums";
 import type { CipherView, FolderView } from "@/core/vault/models";
 
@@ -60,7 +61,7 @@ export function parseBitwardenCsv(text: string): ParsedVault {
     const cipher: CipherView = {
       id: crypto.randomUUID(),
       type,
-      name: record["name"] ?? "未命名条目",
+      name: record["name"] ?? t("未命名条目"),
       favorite: record["favorite"] === "1" || record["favorite"]?.toLowerCase() === "true",
       reprompt: record["reprompt"] === "1" ? CipherRepromptType.Password : CipherRepromptType.None,
       creationDate: now,

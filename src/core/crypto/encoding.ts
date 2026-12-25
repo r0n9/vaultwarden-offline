@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 /**
  * 字节与字符串编码工具。
  *
@@ -42,7 +43,7 @@ export function toHex(bytes: Uint8Array): string {
 
 export function fromHex(value: string): Uint8Array {
   if (value.length % 2 !== 0) {
-    throw new Error("十六进制字符串长度必须为偶数");
+    throw new Error(t("十六进制字符串长度必须为偶数"));
   }
   const bytes = new Uint8Array(value.length / 2);
   for (let i = 0; i < bytes.length; i++) {

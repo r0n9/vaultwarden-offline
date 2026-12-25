@@ -3,6 +3,8 @@
  *
  * 数值型 = 无操作多少**分钟**后锁定；其余为特殊触发方式。
  */
+import { normalizeLanguage, type LanguagePreference } from "@/core/i18n/locale";
+
 export const VaultTimeoutType = {
   /** popup 关闭即锁定，最严格。 */
   Immediately: "immediately",
@@ -72,6 +74,7 @@ export const FAVICON_MODE_OPTIONS: ReadonlyArray<{ value: FaviconMode; label: st
 ];
 
 export interface Settings {
+  language: LanguagePreference;
   vaultTimeout: VaultTimeout;
   vaultTimeoutAction: VaultTimeoutAction;
   theme: AppearanceTheme;
@@ -79,6 +82,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: "system",
   vaultTimeout: 15,
   vaultTimeoutAction: VaultTimeoutAction.Lock,
   theme: AppearanceTheme.System,
@@ -134,6 +138,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const action = candidate.vaultTimeoutAction;
 
   return {
+    language: normalizeLanguage(candidate.language),
     vaultTimeout: isValidTimeout(timeout) ? timeout : DEFAULT_SETTINGS.vaultTimeout,
     vaultTimeoutAction:
       action === VaultTimeoutAction.Clear || action === VaultTimeoutAction.Lock

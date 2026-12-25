@@ -1,3 +1,4 @@
+import { t } from "@/core/i18n";
 import { FaviconMode } from "@/core/state/settings";
 import type { VaultStorage } from "@/core/state/storage.port";
 import { extractHostname, hostWithPort } from "@/core/vault/uri-matching";
@@ -176,7 +177,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("读取图标失败"));
+    reader.onerror = () => reject(new Error(t("读取图标失败")));
     reader.readAsDataURL(blob);
   });
 }
